@@ -19,14 +19,14 @@ type Check struct {
 }
 
 type Transition struct {
-	ID         int64
-	LinkID     uuid.UUID
-	FromState  string
-	ToState    string
-	Outcome    *string
-	Cause      *string
-	OccurredAt time.Time
-	AcknowledgedAt time.Time
+	ID             int64
+	LinkID         uuid.UUID
+	FromState      string
+	ToState        string
+	Outcome        *string
+	Cause          *string
+	OccurredAt     time.Time
+	AcknowledgedAt *time.Time
 }
 
 type View struct {

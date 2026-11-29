@@ -54,3 +54,19 @@ func (s *LinkService) AddLink(c context.Context, userID uuid.UUID, req links.Cre
 	return s.r.Create(c, link)
 
 }
+
+func (s *LinkService) List(c context.Context, userID uuid.UUID) ([]links.Link, error) {
+	return s.r.ListByUser(c, userID)
+}
+
+func (s *LinkService) ListByCollection(c context.Context, userID, collectionID uuid.UUID) ([]links.Link, error) {
+	return s.r.ListByCollection(c, userID, collectionID)
+}
+
+func (s *LinkService) Get(c context.Context, userID, linkID uuid.UUID) (*links.Link, error) {
+	return s.r.FindByID(c, linkID, userID)
+}
+
+func (s *LinkService) Delete(c context.Context, userID, linkID uuid.UUID) error {
+	return s.r.Delete(c, userID, linkID)
+}

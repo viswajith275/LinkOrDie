@@ -109,7 +109,7 @@ func (r *LinkRepository) Delete(ctx context.Context, userID, id uuid.UUID) error
 }
 
 func (r *LinkRepository) FindByID(ctx context.Context, id uuid.UUID, userID uuid.UUID) (*links.Link, error) {
-	var l *links.Link;
+	var l links.Link
 
 	err := r.db.QueryRow(ctx, `
 		SELECT id, user_id, collection_id, url, normalized_url, url_hash, host, title,
@@ -120,15 +120,14 @@ func (r *LinkRepository) FindByID(ctx context.Context, id uuid.UUID, userID uuid
 		`, id, userID).Scan(&l.ID, &l.UserID, &l.CollectionID, &l.URL, &l.NormalizedURL, &l.URLHash,
 		&l.Host, &l.Title, &l.State, &l.LastOutcome, &l.LastStatusCode, &l.LastError,
 		&l.CauseOfDeath, &l.ConsecutiveFailures, &l.TotalFailures, &l.ResurrectedCount,
-		&l.LastCheckedAt, &l.LastOKAt, &l.DiedAt, &l.NextCheckAt, &l.CreatedAt, &l.UpdatedAt,)
+		&l.LastCheckedAt, &l.LastOKAt, &l.DiedAt, &l.NextCheckAt, &l.CreatedAt, &l.UpdatedAt)
 
 	if err != nil {
-		return nil, translatePgError(err, "finding link by id: ")
+		return nil, translatePgError(err, "finding link by id")
 	}
 
-	return l, err
+	return &l, nil
 }
-
 
 // ClaimDue atomically leases a batch of due links
 func (r *LinkRepository) ClaimDue(ctx context.Context, limit int, lease time.Duration) ([]links.DueLink, error) {
