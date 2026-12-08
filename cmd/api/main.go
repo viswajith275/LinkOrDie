@@ -48,28 +48,65 @@ func main() {
 
 	adapter := scs_gin_adapter.New(sessionManager)
 
-	UserRepo := store.CreateUserRepo(db)
-	AuthService := services.CreateAuthService(UserRepo)
-	AuthHandler := handlers.CreateAuthHandler(cfg, adapter, googleProvider, AuthService)
-	UserService := services.CreateUserService(UserRepo)
-	DashBoardHandler := handlers.CreateDashboardHandler(UserService)
+	userRepo := store.CreateUserRepo(db)
+	collectionRepo := store.CreateCollectionRepo(db)
+	linkRepo := store.CreateLinkRepo(db)
+	dashboardRepo := store.CreateDashboardRepo(db)
+	activityRepo := store.CreateActivityRepo(db)
+
+	authService := services.CreateAuthService(userRepo)
+	userService := services.CreateUserService(userRepo)
+	collectionService := services.CreateCollectionService(collectionRepo)
+	linkService := services.CreateLinkService(linkRepo, collectionRepo)
+	dashboardService := services.CreateDashboardService(dashboardRepo)
+	activityService := services.CreateActivityService(activityRepo)
+
+	authHandler := handlers.CreateAuthHandler(cfg, adapter, googleProvider, authService)
+	dashboardHandler := handlers.CreateDashboardHandler(userService, dashboardService, collectionService, linkService)
+	collectionHandler := handlers.CreateCollectionHandler(collectionService, linkService, userService)
+	linkHandler := handlers.CreateLinkHandler(linkService, collectionService, activityService, userService)
+	activityHandler := handlers.CreateActivityHandler(activityService)
 
 	r := gin.Default()
 	r.Use(adapter.LoadAndSave)
 
-	r.GET("/health", AuthHandler.HealthHandler)
-	r.GET("/login", AuthHandler.Login)
-	r.POST("/login", AuthHandler.LoginWithPassword)
-	r.GET("/register", AuthHandler.Register)
-	r.POST("/register", AuthHandler.RegisterWithPassword)
-	r.GET("/auth/google", AuthHandler.GoogleLogin)
-	r.GET("/auth/google/callback", AuthHandler.GoogleCallback)
+	r.GET("/", authHandler.Landing)
+	r.GET("/health", authHandler.HealthHandler)
+	r.GET("/login", authHandler.Login)
+	r.POST("/login", authHandler.LoginWithPassword)
+	r.GET("/register", authHandler.Register)
+	r.POST("/register", authHandler.RegisterWithPassword)
+	r.GET("/auth/google", authHandler.GoogleLogin)
+	r.GET("/auth/google/callback", authHandler.GoogleCallback)
 
 	authed := r.Group("/")
 	authed.Use(middleware.AuthRequired(adapter))
 	{
-		authed.GET("/dashboard", DashBoardHandler.Dashboard)
-		authed.POST("/logout", AuthHandler.Logout)
+		authed.POST("/logout", authHandler.Logout)
+
+		authed.GET("/dashboard", dashboardHandler.Dashboard)
+		authed.GET("/dashboard/stats", dashboardHandler.Stats)
+
+		authed.GET("/collections", collectionHandler.List)
+		authed.GET("/collections/new", collectionHandler.New)
+		authed.POST("/collections", collectionHandler.Create)
+		authed.GET("/collections/:id", collectionHandler.Show)
+		authed.POST("/collections/:id", collectionHandler.Update)
+		authed.PUT("/collections/:id", collectionHandler.Update)
+
+		authed.GET("/links", linkHandler.List)
+		authed.GET("/links/new", linkHandler.New)
+		authed.POST("/links", linkHandler.Create)
+		authed.GET("/links/:id", linkHandler.Show)
+		authed.DELETE("/links/:id", linkHandler.Delete)
+		authed.POST("/links/:id/delete", linkHandler.Delete)
+		authed.GET("/links/:id/checks", activityHandler.LinkChecks)
+		authed.GET("/links/:id/transitions", activityHandler.LinkTransitions)
+
+		authed.GET("/cemetery", linkHandler.Cemetery)
+
+		authed.GET("/activity/checks", activityHandler.Checks)
+		authed.GET("/activity/transitions", activityHandler.Transitions)
 	}
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

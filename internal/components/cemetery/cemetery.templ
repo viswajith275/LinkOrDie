@@ -1,0 +1,70 @@
+package cemetery
+
+import (
+	"link_or_die/internal/components/layout"
+	"strconv"
+)
+
+templ Page(p PageProps) {
+	@layout.App(layout.AppProps{
+		Title:    "Cemetery",
+		UserName: p.UserName,
+		Active:   "cemetery",
+		Content:  pageContent(p),
+	})
+}
+
+templ pageContent(p PageProps) {
+	<h1>Cemetery</h1>
+	<p>Links that failed repeatedly and were declared dead.</p>
+	if len(p.Links) == 0 {
+		<p>No dead links. Everything is still breathing.</p>
+	} else {
+		<table>
+			<thead>
+				<tr>
+					<th>Link</th>
+					<th>URL</th>
+					<th>Collection</th>
+					<th>Cause of death</th>
+					<th>Last status</th>
+					<th>Last error</th>
+					<th>Died at</th>
+					<th>Total failures</th>
+					<th>Actions</th>
+				</tr>
+			</thead>
+			<tbody>
+				for _, item := range p.Links {
+					<tr>
+						<td><a href={ templ.URL("/links/" + item.Link.ID.String()) }>{ item.Link.TitleOrHost() }</a></td>
+						<td><a href={ templ.URL(item.Link.URL) } target="_blank" rel="noopener noreferrer">{ item.Link.URL }</a></td>
+						<td>
+							if item.Link.CollectionID != nil && item.CollectionName != "" {
+								<a href={ templ.URL("/collections/" + item.Link.CollectionID.String()) }>{ item.CollectionName }</a>
+							} else {
+								<span>-</span>
+							}
+						</td>
+						<td>{ derefString(item.Link.CauseOfDeath) }</td>
+						<td>{ formatStatus(item.Link.LastStatusCode) }</td>
+						<td>{ derefString(item.Link.LastError) }</td>
+						<td>{ formatTimePtr(item.Link.DiedAt) }</td>
+						<td>{ strconv.Itoa(item.Link.TotalFailures) }</td>
+						<td>
+							<button
+								type="button"
+								hx-delete={ "/links/" + item.Link.ID.String() }
+								hx-target="closest tr"
+								hx-swap="outerHTML"
+								hx-confirm="Permanently delete this dead link?"
+							>
+								Bury
+							</button>
+						</td>
+					</tr>
+				}
+			</tbody>
+		</table>
+	}
+}

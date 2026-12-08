@@ -1,0 +1,88 @@
+package activity
+
+import (
+	domain "link_or_die/internal/domains/links"
+	"strconv"
+)
+
+templ ChecksList(checks []domain.Check, refreshURL string, showLink bool) {
+	<section id="checks-list">
+		<h3>Recent checks</h3>
+		if refreshURL != "" {
+			<button type="button" hx-get={ refreshURL } hx-target="#checks-list" hx-swap="outerHTML">Refresh checks</button>
+		}
+		if len(checks) == 0 {
+			<p>No checks recorded yet.</p>
+		} else {
+			<table>
+				<thead>
+					<tr>
+						<th>Time</th>
+						if showLink {
+							<th>Link</th>
+						}
+						<th>Outcome</th>
+						<th>Method</th>
+						<th>Status</th>
+						<th>Latency</th>
+						<th>Error</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, ch := range checks {
+						<tr>
+							<td>{ formatTime(ch.CheckedAt) }</td>
+							if showLink {
+								<td><a href={ templ.URL("/links/" + ch.LinkID.String()) }>View link</a></td>
+							}
+							<td>{ ch.Outcome }</td>
+							<td>{ ch.Method }</td>
+							<td>{ formatStatus(ch.StatusCode) }</td>
+							<td>{ strconv.Itoa(int(ch.ElapsedMS)) } ms</td>
+							<td>{ derefString(ch.Error) }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</section>
+}
+
+templ TransitionsList(transitions []domain.Transition, refreshURL string, showLink bool) {
+	<section id="transitions-list">
+		<h3>State transitions</h3>
+		if refreshURL != "" {
+			<button type="button" hx-get={ refreshURL } hx-target="#transitions-list" hx-swap="outerHTML">Refresh transitions</button>
+		}
+		if len(transitions) == 0 {
+			<p>No state transitions yet.</p>
+		} else {
+			<table>
+				<thead>
+					<tr>
+						<th>Time</th>
+						if showLink {
+							<th>Link</th>
+						}
+						<th>Transition</th>
+						<th>Outcome</th>
+						<th>Cause</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, tr := range transitions {
+						<tr>
+							<td>{ formatTime(tr.OccurredAt) }</td>
+							if showLink {
+								<td><a href={ templ.URL("/links/" + tr.LinkID.String()) }>View link</a></td>
+							}
+							<td>{ tr.FromState } -&gt; { tr.ToState }</td>
+							<td>{ derefString(tr.Outcome) }</td>
+							<td>{ derefString(tr.Cause) }</td>
+						</tr>
+					}
+				</tbody>
+			</table>
+		}
+	</section>
+}

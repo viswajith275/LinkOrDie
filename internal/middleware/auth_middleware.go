@@ -12,8 +12,7 @@ func AuthRequired(adapter *scs_gin_adapter.GinAdapter) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		val := adapter.Get(c, "userID")
 		if val == nil {
-			c.Redirect(http.StatusSeeOther, "/login")
-			c.Abort()
+			redirectToLogin(c)
 			return
 		}
 
@@ -24,18 +23,26 @@ func AuthRequired(adapter *scs_gin_adapter.GinAdapter) gin.HandlerFunc {
 		case string:
 			parsed, err := uuid.Parse(v)
 			if err != nil {
-				c.Redirect(http.StatusSeeOther, "/login")
-				c.Abort()
+				redirectToLogin(c)
 				return
 			}
 			uid = parsed
 		default:
-			c.Redirect(http.StatusSeeOther, "/login")
-			c.Abort()
+			redirectToLogin(c)
 			return
 		}
 
 		c.Set("userID", uid)
 		c.Next()
 	}
+}
+
+func redirectToLogin(c *gin.Context) {
+	if c.GetHeader("HX-Request") == "true" {
+		c.Header("HX-Redirect", "/login")
+		c.AbortWithStatus(http.StatusUnauthorized)
+		return
+	}
+	c.Redirect(http.StatusSeeOther, "/login")
+	c.Abort()
 }

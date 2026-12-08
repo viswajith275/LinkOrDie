@@ -5,41 +5,94 @@ import (
 	"link_or_die/internal/domains/dashboard"
 	"link_or_die/internal/services"
 	"net/http"
+	"sort"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 )
 
 type DashboardHandler struct {
-	user    *services.UserService
+	user        *services.UserService
+	dashboard   *services.DashboardService
+	collections *services.CollectionService
+	links       *services.LinkService
 }
 
-func CreateDashboardHandler(user *services.UserService) *DashboardHandler {
+func CreateDashboardHandler(
+	user *services.UserService,
+	dashboardSvc *services.DashboardService,
+	collections *services.CollectionService,
+	links *services.LinkService,
+) *DashboardHandler {
 	return &DashboardHandler{
-		user:    user,
+		user:        user,
+		dashboard:   dashboardSvc,
+		collections: collections,
+		links:       links,
 	}
 }
 
 func (d *DashboardHandler) Dashboard(c *gin.Context) {
-	userID, exists := c.Get("userID")
-
-	if !exists {
-		c.Redirect(http.StatusSeeOther, "/login")
+	uid, ok := currentUserID(c)
+	if !ok {
 		return
 	}
 
-	uid := userID.(uuid.UUID)
+	ctx := c.Request.Context()
 
-	user, err := d.user.GetUserById(c, uid)
+	u, err := d.user.GetUserById(ctx, uid)
 	if err != nil {
-		if !HTTPrespondError(c, err) {
-			internalError(c, err)
-		}
+		handleError(c, err)
 		return
 	}
 
-	dashboardPage.Page(dashboard.DashboardView{
-		UserName: user.Username,
-		Email:    user.Email,
-	}).Render(c.Request.Context(), c.Writer)
+	stats, err := d.dashboard.Stats(ctx, uid)
+	if err != nil {
+		handleError(c, err)
+		return
+	}
+
+	cols, err := d.collections.List(ctx, uid)
+	if err != nil {
+		handleError(c, err)
+		return
+	}
+
+	allLinks, err := d.links.List(ctx, uid)
+	if err != nil {
+		handleError(c, err)
+		return
+	}
+
+	summaries := buildCollectionSummaries(cols, allLinks)
+
+	sort.Slice(allLinks, func(i, j int) bool {
+		return allLinks[i].CreatedAt.After(allLinks[j].CreatedAt)
+	})
+	if len(allLinks) > 10 {
+		allLinks = allLinks[:10]
+	}
+	recentLinks := buildLinkViews(allLinks, cols, "")
+
+	render(c, http.StatusOK, dashboardPage.Page(dashboard.DashboardView{
+		UserName:    u.Username,
+		Email:       u.Email,
+		Stats:       *stats,
+		Collections: summaries,
+		RecentLinks: recentLinks,
+	}))
+}
+
+func (d *DashboardHandler) Stats(c *gin.Context) {
+	uid, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+
+	stats, err := d.dashboard.Stats(c.Request.Context(), uid)
+	if err != nil {
+		handleError(c, err)
+		return
+	}
+
+	render(c, http.StatusOK, dashboardPage.Stats(*stats))
 }

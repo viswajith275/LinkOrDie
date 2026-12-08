@@ -10,11 +10,13 @@ templ document(title string) {
 		<meta charset="utf-8"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1"/>
 		<title>{ title } · LinkOrDie</title>
+		<script src="https://unpkg.com/htmx.org@2.0.4"></script>
 	</head>
 }
 
 // App is the layout for signed-in pages: navbar + main content.
 templ App(p AppProps) {
+	<!DOCTYPE html>
 	<html lang="en">
 		@document(p.Title)
 		<body>
@@ -28,6 +30,7 @@ templ App(p AppProps) {
 
 // Auth is the layout for login/register pages.
 templ Auth(p AuthProps) {
+	<!DOCTYPE html>
 	<html lang="en">
 		@document(p.Title)
 		<body>
@@ -40,6 +43,7 @@ templ Auth(p AuthProps) {
 
 // Bare is a layout with only a title and content.
 templ Bare(p BareProps) {
+	<!DOCTYPE html>
 	<html lang="en">
 		@document(p.Title)
 		<body>

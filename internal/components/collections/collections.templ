@@ -2,6 +2,7 @@ package collections
 
 import (
 	"link_or_die/internal/components/layout"
+	linkview "link_or_die/internal/components/links"
 	domain "link_or_die/internal/domains/collections"
 )
 
@@ -17,7 +18,39 @@ templ Page(p PageProps) {
 templ pageContent(p PageProps) {
 	<h1>Collections</h1>
 	<a href="/collections/new">New collection</a>
-	@List(p.Collections)
+	@Section(p)
+}
+
+templ Section(p PageProps) {
+	<div id="collections-section">
+		@Form(p.Form, true)
+		@List(p.Collections)
+	</div>
+}
+
+templ Form(p FormProps, useHTMX bool) {
+	<div id="collection-form-wrap">
+		if p.Error != "" {
+			<p role="alert">{ p.Error }</p>
+		}
+		if useHTMX {
+			<form method="post" action="/collections" hx-post="/collections" hx-target="#collections-section" hx-swap="outerHTML">
+				@formFields(p, "Create collection")
+			</form>
+		} else {
+			<form method="post" action="/collections">
+				@formFields(p, "Create collection")
+			</form>
+		}
+	</div>
+}
+
+templ formFields(p FormProps, submitLabel string) {
+	<label>
+		Name
+		<input name="name" value={ p.Name } placeholder="e.g. Production APIs" required/>
+	</label>
+	<button type="submit">{ submitLabel }</button>
 }
 
 // List is a reusable component, also usable as an htmx fragment.
@@ -38,4 +71,66 @@ templ Card(summary domain.Summary) {
 		<h2><a href={ templ.URL("/collections/" + summary.Collection.ID.String()) }>{ summary.Collection.Name }</a></h2>
 		<p>{ pluralize(summary.Links, "link") } · { pluralize(summary.Dead, "dead") }</p>
 	</article>
+}
+
+templ NewPage(p NewPageProps) {
+	@layout.App(layout.AppProps{
+		Title:    "New collection",
+		UserName: p.UserName,
+		Active:   "collections",
+		Content:  newPageContent(p),
+	})
+}
+
+templ newPageContent(p NewPageProps) {
+	<p><a href="/collections">All collections</a></p>
+	<h1>New collection</h1>
+	@Form(p.Form, false)
+}
+
+templ DetailPage(p DetailProps) {
+	@layout.App(layout.AppProps{
+		Title:    p.Collection.Name,
+		UserName: p.UserName,
+		Active:   "collections",
+		Content:  detailContent(p),
+	})
+}
+
+templ detailContent(p DetailProps) {
+	<p><a href="/collections">All collections</a></p>
+	@Header(p.Collection, p.RenameForm)
+	<h2>Links in collection</h2>
+	<p><a href={ templ.URL("/links/new?collection_id=" + p.Collection.ID.String()) }>Add link page</a></p>
+	@linkview.Section(p.LinkForm, p.Links, "", false)
+}
+
+templ Header(collection domain.Collection, renameForm FormProps) {
+	<div id="collection-header">
+		<h1>{ collection.Name }</h1>
+		<p>Created { collection.CreatedAt.Format("2006-01-02 15:04:05") }</p>
+		if renameForm.Error != "" {
+			<p role="alert">{ renameForm.Error }</p>
+		}
+		<form
+			method="post"
+			action={ templ.URL("/collections/" + collection.ID.String()) }
+			hx-post={ "/collections/" + collection.ID.String() }
+			hx-target="#collection-header"
+			hx-swap="outerHTML"
+		>
+			<label>
+				Rename collection
+				<input name="name" value={ renameValue(collection.Name, renameForm.Name) } required/>
+			</label>
+			<button type="submit">Rename</button>
+		</form>
+	</div>
+}
+
+func renameValue(current, submitted string) string {
+	if submitted != "" {
+		return submitted
+	}
+	return current
 }

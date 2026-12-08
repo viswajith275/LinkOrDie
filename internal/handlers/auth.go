@@ -36,7 +36,15 @@ func CreateAuthHandler(cfg *config.Config, adapter *scs_gin_adapter.GinAdapter, 
 }
 
 func (a *AuthHandler) HealthHandler(c *gin.Context) {
-	landing.Page().Render(c.Request.Context(), c.Writer)
+	render(c, http.StatusOK, landing.Page())
+}
+
+func (a *AuthHandler) Landing(c *gin.Context) {
+	if a.adapter.Get(c, "userID") != nil {
+		c.Redirect(http.StatusSeeOther, "/dashboard")
+		return
+	}
+	render(c, http.StatusOK, landing.Page())
 }
 
 func (a *AuthHandler) Register(c *gin.Context) {

@@ -3,6 +3,7 @@ package dashboard
 import (
 	"link_or_die/internal/components/collections"
 	"link_or_die/internal/components/layout"
+	"link_or_die/internal/components/links"
 	domain "link_or_die/internal/domains/dashboard"
 )
 
@@ -20,20 +21,35 @@ templ pageContent(view domain.DashboardView) {
 	<p>Hello { view.UserName } ({ view.Email }).</p>
 	<a href="/links/new">Add link</a>
 	<a href="/links">All links</a>
+	<a href="/collections/new">New collection</a>
 
 	@Stats(view.Stats)
 
 	<h2>Collections</h2>
 	@collections.List(view.Collections)
+
+	<h2>Recent links</h2>
+	@links.List(view.RecentLinks, true)
+
+	<h2>Activity</h2>
+	<div hx-get="/activity/checks?limit=10" hx-trigger="load" hx-swap="innerHTML">
+		<p>Loading recent checks...</p>
+	</div>
+	<div hx-get="/activity/transitions?limit=10" hx-trigger="load" hx-swap="innerHTML">
+		<p>Loading recent transitions...</p>
+	</div>
 }
 
 templ Stats(stats domain.Stats) {
-	<ul>
-		<li>Links tracked: { stats.Total }</li>
-		<li>Alive: { stats.Alive }</li>
-		<li>Flaky: { stats.Flaky }</li>
-		<li>Dead: { stats.Dead }</li>
-		<li>Pending: { stats.Pending }</li>
-		<li>Collections: { stats.Collections }</li>
-	</ul>
+	<section id="dashboard-stats">
+		<button type="button" hx-get="/dashboard/stats" hx-target="#dashboard-stats" hx-swap="outerHTML">Refresh stats</button>
+		<ul>
+			<li>Links tracked: { stats.Total }</li>
+			<li>Alive: { stats.Alive }</li>
+			<li>Flaky: { stats.Flaky }</li>
+			<li>Dead: { stats.Dead }</li>
+			<li>Pending: { stats.Pending }</li>
+			<li>Collections: { stats.Collections }</li>
+		</ul>
+	</section>
 }

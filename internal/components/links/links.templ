@@ -1,0 +1,235 @@
+package links
+
+import (
+	"link_or_die/internal/components/activity"
+	"link_or_die/internal/components/layout"
+	domain "link_or_die/internal/domains/links"
+	"strconv"
+)
+
+templ Page(p PageProps) {
+	@layout.App(layout.AppProps{
+		Title:    "Links",
+		UserName: p.UserName,
+		Active:   "links",
+		Content:  pageContent(p),
+	})
+}
+
+templ pageContent(p PageProps) {
+	<h1>Links</h1>
+	<a href="/links/new">Add link page</a>
+	@Section(p.Form, p.Links, p.ActiveState, true)
+}
+
+templ Section(form FormProps, items []domain.View, activeState string, showCollection bool) {
+	<div id="links-section">
+		@Form(form, true)
+		if showCollection {
+			<nav aria-label="Filter links by state">
+				<a class={ filterClass(activeState, "") } href="/links" hx-get="/links" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">All</a>
+				<a class={ filterClass(activeState, "alive") } href="/links?state=alive" hx-get="/links?state=alive" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Alive</a>
+				<a class={ filterClass(activeState, "flaky") } href="/links?state=flaky" hx-get="/links?state=flaky" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Flaky</a>
+				<a class={ filterClass(activeState, "dead") } href="/links?state=dead" hx-get="/links?state=dead" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Dead</a>
+				<a class={ filterClass(activeState, "pending") } href="/links?state=pending" hx-get="/links?state=pending" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Pending</a>
+			</nav>
+		}
+		@List(items, showCollection)
+	</div>
+}
+
+templ List(items []domain.View, showCollection bool) {
+	<div id="links-list">
+		if len(items) == 0 {
+			<p>No links yet.</p>
+		} else {
+			<table>
+				<thead>
+					<tr>
+						<th>Link</th>
+						<th>URL</th>
+						<th>State</th>
+						if showCollection {
+							<th>Collection</th>
+						}
+						<th>Last checked</th>
+						<th>Failures</th>
+						<th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, item := range items {
+						@Row(item, showCollection)
+					}
+				</tbody>
+			</table>
+		}
+	</div>
+}
+
+templ Row(item domain.View, showCollection bool) {
+	<tr>
+		<td>
+			<a href={ templ.URL("/links/" + item.Link.ID.String()) }>{ item.Link.TitleOrHost() }</a>
+		</td>
+		<td>
+			<a href={ templ.URL(item.Link.URL) } target="_blank" rel="noopener noreferrer">{ item.Link.URL }</a>
+		</td>
+		<td>{ item.Link.State }</td>
+		if showCollection {
+			<td>
+				if item.Link.CollectionID != nil && item.CollectionName != "" {
+					<a href={ templ.URL("/collections/" + item.Link.CollectionID.String()) }>{ item.CollectionName }</a>
+				} else {
+					<span>-</span>
+				}
+			</td>
+		}
+		<td>{ formatTimePtr(item.Link.LastCheckedAt) }</td>
+		<td>{ strconv.Itoa(item.Link.TotalFailures) }</td>
+		<td>
+			<button
+				type="button"
+				hx-delete={ "/links/" + item.Link.ID.String() }
+				hx-target="closest tr"
+				hx-swap="outerHTML"
+				hx-confirm="Delete this link?"
+			>
+				Delete
+			</button>
+		</td>
+	</tr>
+}
+
+templ Form(p FormProps, useHTMX bool) {
+	<div id="link-form-wrap">
+		if p.Error != "" {
+			<p role="alert">{ p.Error }</p>
+		}
+		if useHTMX {
+			<form method="post" action={ templ.URL(formAction(p.PostURL)) } hx-post={ formAction(p.PostURL) } hx-target={ formTarget(p.Target) } hx-swap="outerHTML">
+				@formFields(p)
+			</form>
+		} else {
+			<form method="post" action="/links">
+				@formFields(p)
+			</form>
+		}
+	</div>
+}
+
+templ formFields(p FormProps) {
+	<label>
+		URL
+		<input name="url" type="url" value={ p.URL } placeholder="https://example.com" required/>
+	</label>
+	<label>
+		Title (optional)
+		<input name="title" value={ p.Title } placeholder="Production healthcheck"/>
+	</label>
+	if len(p.Collections) > 0 {
+		<label>
+			Collection
+			<select name="collection_id">
+				<option value="">No collection</option>
+				for _, col := range p.Collections {
+					<option value={ col.ID.String() } selected?={ p.CollectionID == col.ID.String() }>{ col.Name }</option>
+				}
+			</select>
+		</label>
+	} else if p.CollectionID != "" {
+		<input type="hidden" name="collection_id" value={ p.CollectionID }/>
+	}
+	<button type="submit">Add link</button>
+}
+
+func formAction(postURL string) string {
+	if postURL != "" {
+		return postURL
+	}
+	return "/links"
+}
+
+func formTarget(target string) string {
+	if target != "" {
+		return target
+	}
+	return "#links-section"
+}
+
+templ NewPage(p NewPageProps) {
+	@layout.App(layout.AppProps{
+		Title:    "Add link",
+		UserName: p.UserName,
+		Active:   "links",
+		Content:  newPageContent(p),
+	})
+}
+
+templ newPageContent(p NewPageProps) {
+	<p><a href="/links">All links</a></p>
+	<h1>Add link</h1>
+	@Form(p.Form, false)
+}
+
+templ DetailPage(p DetailPageProps) {
+	@layout.App(layout.AppProps{
+		Title:    p.Detail.Link.TitleOrHost(),
+		UserName: p.UserName,
+		Active:   "links",
+		Content:  detailContent(p),
+	})
+}
+
+templ detailContent(p DetailPageProps) {
+	<p><a href="/links">All links</a></p>
+	<h1>{ p.Detail.Link.TitleOrHost() }</h1>
+	<p>
+		<a href={ templ.URL(p.Detail.Link.URL) } target="_blank" rel="noopener noreferrer">{ p.Detail.Link.URL }</a>
+	</p>
+	<button
+		type="button"
+		hx-delete={ "/links/" + p.Detail.Link.ID.String() + "?redirect=true" }
+		hx-confirm="Delete this link?"
+	>
+		Delete link
+	</button>
+	<dl>
+		<dt>State</dt>
+		<dd>{ p.Detail.Link.State }</dd>
+		<dt>Collection</dt>
+		<dd>
+			if p.Detail.Link.CollectionID != nil && p.Detail.CollectionName != "" {
+				<a href={ templ.URL("/collections/" + p.Detail.Link.CollectionID.String()) }>{ p.Detail.CollectionName }</a>
+			} else {
+				<span>None</span>
+			}
+		</dd>
+		<dt>Normalized URL</dt>
+		<dd>{ p.Detail.Link.NormalizedURL }</dd>
+		<dt>Last outcome</dt>
+		<dd>{ derefString(p.Detail.Link.LastOutcome) }</dd>
+		<dt>Last status code</dt>
+		<dd>{ formatStatus(p.Detail.Link.LastStatusCode) }</dd>
+		<dt>Last error</dt>
+		<dd>{ derefString(p.Detail.Link.LastError) }</dd>
+		<dt>Cause of death</dt>
+		<dd>{ derefString(p.Detail.Link.CauseOfDeath) }</dd>
+		<dt>Consecutive failures</dt>
+		<dd>{ strconv.Itoa(p.Detail.Link.ConsecutiveFailures) }</dd>
+		<dt>Total failures</dt>
+		<dd>{ strconv.Itoa(p.Detail.Link.TotalFailures) }</dd>
+		<dt>Resurrected count</dt>
+		<dd>{ strconv.Itoa(p.Detail.Link.ResurrectedCount) }</dd>
+		<dt>Last checked</dt>
+		<dd>{ formatTimePtr(p.Detail.Link.LastCheckedAt) }</dd>
+		<dt>Last OK</dt>
+		<dd>{ formatTimePtr(p.Detail.Link.LastOKAt) }</dd>
+		<dt>Died at</dt>
+		<dd>{ formatTimePtr(p.Detail.Link.DiedAt) }</dd>
+		<dt>Next check</dt>
+		<dd>{ formatTimePtr(p.Detail.Link.NextCheckAt) }</dd>
+	</dl>
+	@activity.ChecksList(p.Detail.Checks, "/links/"+p.Detail.Link.ID.String()+"/checks", false)
+	@activity.TransitionsList(p.Detail.Transitions, "/links/"+p.Detail.Link.ID.String()+"/transitions", false)
+}
