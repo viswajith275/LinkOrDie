@@ -53,7 +53,7 @@ func content() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section class=\"hero\"><h1>LinkOrDie</h1><p class=\"muted\">Track every link. Watch it fail. Bring it back. Or bury it properly.</p><div class=\"row\" style=\"justify-content: center;\"><a class=\"button\" href=\"/register\">Create an account</a> <a class=\"button secondary\" href=\"/login\">Login</a></div></section><section class=\"feature-list\"><article class=\"card\"><h2>Collections</h2><p>Group links by project or client, so a broken dependency has an obvious home.</p></article><article class=\"card\"><h2>Checks</h2><p>Every probe is recorded with its status, timing, and the exact error it returned.</p></article><article class=\"card\"><h2>Transitions</h2><p>See when a link went from alive to flaky to dead, and what caused it.</p></article><article class=\"card\"><h2>Cemetery</h2><p>Dead links are not deleted. They are buried with a cause of death and a full autopsy.</p></article></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section><h1>LinkOrDie</h1><p>Track every link. Watch it fail. Bring it back. Or bury it properly.</p><a href=\"/register\">Create an account</a> <a href=\"/login\">Login</a></section>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

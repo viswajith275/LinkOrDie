@@ -2,7 +2,6 @@ package auth
 
 import (
 	"link_or_die/internal/components/layout"
-	"link_or_die/internal/components/ui"
 	domain "link_or_die/internal/domains/auth"
 	"link_or_die/internal/domains/user"
 )
@@ -13,9 +12,10 @@ templ LoginPage(view domain.LoginView) {
 
 templ LoginForm(view domain.LoginView) {
 	<h1>Login</h1>
-	<p class="muted">Keep your links alive, or bury them properly.</p>
-	@ui.ErrorBanner(view.Error)
-	<form class="form" method="post" action="/login">
+	if view.Error != "" {
+		<p role="alert">{ view.Error }</p>
+	}
+	<form method="post" action="/login">
 		<label>
 			Username
 			<input name="username" value={ view.Username } autocomplete="username" required/>
@@ -26,9 +26,8 @@ templ LoginForm(view domain.LoginView) {
 		</label>
 		<button type="submit">Login</button>
 	</form>
-	<hr/>
 	<a href="/auth/google">Login with Google</a>
-	<p class="muted">No account yet? <a href="/register">Register</a></p>
+	<p>No account yet? <a href="/register">Register</a></p>
 }
 
 templ RegisterPage(view user.RegisterView) {
@@ -37,9 +36,10 @@ templ RegisterPage(view user.RegisterView) {
 
 templ RegisterForm(view user.RegisterView) {
 	<h1>Register</h1>
-	<p class="muted">Add links once. We will keep checking them.</p>
-	@ui.ErrorBanner(view.Error)
-	<form class="form" method="post" action="/register">
+	if view.Error != "" {
+		<p role="alert">{ view.Error }</p>
+	}
+	<form method="post" action="/register">
 		<label>
 			Username
 			<input name="username" value={ view.Username } autocomplete="username" required/>
@@ -54,7 +54,6 @@ templ RegisterForm(view user.RegisterView) {
 		</label>
 		<button type="submit">Register</button>
 	</form>
-	<hr/>
 	<a href="/auth/google">Register with Google</a>
-	<p class="muted">Already have an account? <a href="/login">Login</a></p>
+	<p>Already have an account? <a href="/login">Login</a></p>
 }

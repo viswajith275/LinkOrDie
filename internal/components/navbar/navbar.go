@@ -7,7 +7,7 @@ type Props struct {
 
 func navClass(active, name string) string {
 	if active == name {
-		return "nav-link active"
+		return "active"
 	}
-	return "nav-link"
+	return ""
 }

@@ -1,25 +1,14 @@
 package collections
 
 import (
-	collectionsdomain "link_or_die/internal/domains/collections"
-	linkdomain "link_or_die/internal/domains/links"
+	domain "link_or_die/internal/domains/collections"
 	"strconv"
 )
 
+// PageProps is the data a page needs. Keep view data out of domain entities.
 type PageProps struct {
 	UserName    string
-	Collections []collectionsdomain.Summary
-}
-
-type DetailProps struct {
-	UserName   string
-	Collection collectionsdomain.Collection
-	Links      []linkdomain.View
-}
-
-type FormProps struct {
-	Name  string
-	Error string
+	Collections []domain.Summary
 }
 
 func pluralize(n int, singular string) string {
