@@ -20,7 +20,7 @@ func CreateDashboardRepo(db *pgxpool.Pool) *DashboardRepository {
 
 func (r *DashboardRepository) Stats(ctx context.Context, userID uuid.UUID) (*dashboard.Stats, error) {
 	var stats dashboard.Stats
-	var total, alive, flaky, dead, pending, collections int64
+	var total, alive, flaky, dead, pending, collections, inCollections, uncollected int64
 
 	err := r.db.QueryRow(ctx, `
 		SELECT
@@ -29,10 +29,12 @@ func (r *DashboardRepository) Stats(ctx context.Context, userID uuid.UUID) (*das
 			COUNT(*) FILTER (WHERE state = 'flaky'),
 			COUNT(*) FILTER (WHERE state = 'dead'),
 			COUNT(*) FILTER (WHERE state = 'pending'),
-			(SELECT COUNT(*) FROM collections WHERE user_id = $1)
+			(SELECT COUNT(*) FROM collections WHERE user_id = $1),
+			COUNT(*) FILTER (WHERE collection_id IS NOT NULL),
+			COUNT(*) FILTER (WHERE collection_id IS NULL)
 		FROM links
 		WHERE user_id = $1
-	`, userID).Scan(&total, &alive, &flaky, &dead, &pending, &collections)
+	`, userID).Scan(&total, &alive, &flaky, &dead, &pending, &collections, &inCollections, &uncollected)
 	if err != nil {
 		return nil, translatePgError(err, "loading dashboard stats")
 	}
@@ -43,6 +45,8 @@ func (r *DashboardRepository) Stats(ctx context.Context, userID uuid.UUID) (*das
 	stats.Dead = int(dead)
 	stats.Pending = int(pending)
 	stats.Collections = int(collections)
+	stats.InCollections = int(inCollections)
+	stats.Uncollected = int(uncollected)
 
 	return &stats, nil
 }

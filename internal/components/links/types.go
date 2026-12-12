@@ -61,3 +61,12 @@ func filterClass(active, state string) string {
 	}
 	return ""
 }
+
+func stateClass(state string) string {
+	switch state {
+	case "alive", "flaky", "dead", "pending":
+		return "badge badge--" + state
+	default:
+		return "badge"
+	}
+}

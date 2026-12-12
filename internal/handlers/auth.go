@@ -35,8 +35,23 @@ func CreateAuthHandler(cfg *config.Config, adapter *scs_gin_adapter.GinAdapter, 
 	}
 }
 
+// auto update policy
+func (a *AuthHandler) landingTimings() landing.Timings {
+	return landing.Timings{
+		CheckTimeout: a.cfg.Timeout,
+		MaxRedirects: a.cfg.MaxRedirects,
+		FlakyAfter:   a.cfg.FlakyAfter,
+		DeadAfter:    a.cfg.DeadAfter,
+		PendingEvery: a.cfg.PendingDelay,
+		AliveEvery:   a.cfg.AliveDelay,
+		FlakyEvery:   a.cfg.FlakyDelay,
+		DeadEvery:    a.cfg.DeadDelay,
+		BlockedEvery: a.cfg.BlockedDelay,
+	}
+}
+
 func (a *AuthHandler) HealthHandler(c *gin.Context) {
-	render(c, http.StatusOK, landing.Page())
+	render(c, http.StatusOK, landing.Page(a.landingTimings()))
 }
 
 func (a *AuthHandler) Landing(c *gin.Context) {
@@ -44,7 +59,7 @@ func (a *AuthHandler) Landing(c *gin.Context) {
 		c.Redirect(http.StatusSeeOther, "/dashboard")
 		return
 	}
-	render(c, http.StatusOK, landing.Page())
+	render(c, http.StatusOK, landing.Page(a.landingTimings()))
 }
 
 func (a *AuthHandler) Register(c *gin.Context) {
@@ -184,6 +199,12 @@ func (a *AuthHandler) GoogleCallback(c *gin.Context) {
 
 	u, err := a.svc.LoginWithOAuth(c.Request.Context(), identity)
 	if err != nil {
+		var ve *apperror.ValidationError
+		if errors.As(err, &ve) {
+			authPage.LoginPage(auth.LoginView{Error: ve.Message}).
+				Render(c.Request.Context(), c.Writer)
+			return
+		}
 		if !HTTPrespondError(c, err) {
 			authPage.LoginPage(auth.LoginView{Error: "Login failed. Please try again."}).
 				Render(c.Request.Context(), c.Writer)

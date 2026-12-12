@@ -62,13 +62,14 @@ func main() {
 	activityService := services.CreateActivityService(activityRepo)
 
 	authHandler := handlers.CreateAuthHandler(cfg, adapter, googleProvider, authService)
-	dashboardHandler := handlers.CreateDashboardHandler(userService, dashboardService, collectionService, linkService)
+	dashboardHandler := handlers.CreateDashboardHandler(userService, dashboardService, collectionService, linkService, activityService)
 	collectionHandler := handlers.CreateCollectionHandler(collectionService, linkService, userService)
 	linkHandler := handlers.CreateLinkHandler(linkService, collectionService, activityService, userService)
 	activityHandler := handlers.CreateActivityHandler(activityService)
 
 	r := gin.Default()
 	r.Use(adapter.LoadAndSave)
+	r.Static("/static", "./static")
 
 	r.GET("/", authHandler.Landing)
 	r.GET("/health", authHandler.HealthHandler)

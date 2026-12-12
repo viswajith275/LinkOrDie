@@ -6,10 +6,12 @@ import (
 	"encoding/hex"
 	"errors"
 	"fmt"
+	"link_or_die/internal/apperror"
 	"link_or_die/internal/domains/user"
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -99,10 +101,16 @@ func randomHex(n int) string {
 	return hex.EncodeToString(b)
 }
 
+func normalizeEmail(email string) string {
+	return strings.ToLower(strings.TrimSpace(email))
+}
+
 func (r *UserRepository) LinkOAuthAndCreateUser(
 	ctx context.Context,
 	provider, providerUID, email, name string,
 ) (*user.User, error) {
+	email = normalizeEmail(email)
+
 	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, err
@@ -117,12 +125,15 @@ func (r *UserRepository) LinkOAuthAndCreateUser(
 		provider, providerUID,
 	).Scan(&existingID)
 
-	if err == nil {
+	switch {
+	case err == nil:
 		_ = tx.Commit(ctx)
 		return r.FindUserByID(ctx, existingID)
+	case !errors.Is(err, pgx.ErrNoRows):
+		return nil, translatePgError(err, "finding oauth identity")
 	}
 
-	// Check if a user with this email already exists (Account Linking)
+	// check if user already registered with password
 	var existingEmailUserID uuid.UUID
 	err = tx.QueryRow(ctx, `
 		SELECT id FROM users
@@ -130,22 +141,11 @@ func (r *UserRepository) LinkOAuthAndCreateUser(
 		email,
 	).Scan(&existingEmailUserID)
 
-	if err == nil {
-		// Link OAuth identity to this existing user
-		_, err = tx.Exec(ctx, `
-			INSERT INTO user_oauth (user_id, provider, provider_uid, email)
-			VALUES ($1, $2, $3, $4)
-			ON CONFLICT (provider, provider_uid) DO NOTHING`,
-			existingEmailUserID, provider, providerUID, email,
-		)
-		if err != nil {
-			return nil, translatePgError(err, "linking oauth to existing user by email")
-		}
-
-		if err := tx.Commit(ctx); err != nil {
-			return nil, err
-		}
-		return r.FindUserByID(ctx, existingEmailUserID)
+	switch {
+	case err == nil:
+		return nil, apperror.NewValidation("email", "This email is already registered with a password. Sign in with your password instead.")
+	case !errors.Is(err, pgx.ErrNoRows):
+		return nil, translatePgError(err, "checking email ownership")
 	}
 
 	// User does not exist, create new user

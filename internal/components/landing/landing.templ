@@ -2,15 +2,326 @@ package landing
 
 import "link_or_die/internal/components/layout"
 
-templ Page() {
-	@layout.Bare(layout.BareProps{Title: "Keep every link honest", Content: content()})
+templ Page(t Timings) {
+	@layout.Bare(layout.BareProps{Title: "Keep every link honest", Content: content(t)})
 }
 
-templ content() {
-	<section>
-		<h1>LinkOrDie</h1>
-		<p>Track every link. Watch it fail. Bring it back. Or bury it properly.</p>
-		<a href="/register">Create an account</a>
-		<a href="/login">Login</a>
+templ content(t Timings) {
+	<header class="landing-header">
+		<a class="brand" href="/">
+			<svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 6"/>
+				<path d="M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18"/>
+			</svg>
+			LinkOrDie
+		</a>
+		<div class="landing-actions">
+			<a class="btn btn-ghost" href="https://github.com/viswajith275/LinkOrDie" target="_blank" rel="noopener">GitHub</a>
+			<a class="btn btn-ghost" href="/login">Sign in</a>
+			<a class="btn btn-primary" href="/register">Get started</a>
+		</div>
+	</header>
+
+	<section class="hero">
+		<p class="hero-kicker">Link monitoring with memory</p>
+		<h1>Keep every link<br>honest.</h1>
+		<p class="hero-tagline">LinkOrDie checks your links on a schedule, tells you when one starts failing, and remembers every recovery. No silent 404s, no mystery redirects.</p>
+		<div class="hero-actions">
+			<a class="btn btn-primary" href="/register">Start monitoring free</a>
+			<a class="btn btn-secondary" href="/login">Sign in</a>
+		</div>
+		<p class="hero-note">First check runs { humanDuration(t.PendingEvery) } after you add a link.</p>
 	</section>
+
+	<section class="section statement">
+		<div class="statement-grid">
+			<div class="statement-lead">
+				<p class="kicker">The problem</p>
+				<h2>Link rot does not announce itself.</h2>
+				<p class="section-sub">A URL that worked last quarter can quietly become a 404, an expired domain, or a redirect to somewhere unexpected. Most link checkers give you a red dot and move on — leaving you to work out what changed and whether it ever came back.</p>
+			</div>
+			<div class="statement-points">
+				<article class="statement-point">
+					<span class="statement-index">01</span>
+					<h3>Breakage is silent</h3>
+					<p>Pages move, certificates lapse, and domains expire without anyone noticing until a visitor hits a dead end.</p>
+				</article>
+				<article class="statement-point">
+					<span class="statement-index">02</span>
+					<h3>One check is not enough</h3>
+					<p>Timeouts and rate limits look like failures. A single probe cannot tell a broken server from a flaky moment.</p>
+				</article>
+				<article class="statement-point">
+					<span class="statement-index">03</span>
+					<h3>History gets lost</h3>
+					<p>A green tick today says nothing about yesterday. Without transitions, recovery is indistinguishable from luck.</p>
+				</article>
+			</div>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<p class="kicker">The lifecycle</p>
+			<h2>Every link has a story.</h2>
+			<p class="section-sub">A link moves through four states. Checks are scheduled by state, so a failing link gets attention faster without hammering healthy sites.</p>
+		</div>
+		<ol class="timeline">
+			<li class="timeline-step">
+				<span class="badge badge--pending">pending</span>
+				<h3>First check</h3>
+				<p>New links wait { humanDuration(t.PendingEvery) } before the first probe.</p>
+			</li>
+			<li class="timeline-step">
+				<span class="badge badge--alive">alive</span>
+				<h3>Healthy</h3>
+				<p>Rechecked every { humanDuration(t.AliveEvery) }. A success resets the failure count.</p>
+			</li>
+			<li class="timeline-step">
+				<span class="badge badge--flaky">flaky</span>
+				<h3>Flaky</h3>
+				<p>Starts after { itoa(t.FlakyAfter) } consecutive failures, then retries every { humanDuration(t.FlakyEvery) }.</p>
+			</li>
+			<li class="timeline-step">
+				<span class="badge badge--dead">dead</span>
+				<h3>Dead</h3>
+				<p>After { itoa(t.DeadAfter) } consecutive failures, or immediately on 404, 410, or DNS failure. Retries every { humanDuration(t.DeadEvery) }.</p>
+			</li>
+			<li class="timeline-step">
+				<span class="badge badge--alive">alive</span>
+				<h3>Resurrected</h3>
+				<p>A dead link that answers is marked alive again and recorded as a recovery.</p>
+			</li>
+		</ol>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<p class="kicker">The usual suspects</p>
+			<h2>What we catch.</h2>
+			<p class="section-sub">Links rarely fail politely. Every check records the outcome, status code, latency, and the error behind it.</p>
+		</div>
+		<div class="problem-grid">
+			<article class="problem-card">
+				<span class="problem-code">404 / 410</span>
+				<h3>Gone for good</h3>
+				<p>Removed, renamed, or expired pages are caught on the next check.</p>
+			</article>
+			<article class="problem-card">
+				<span class="problem-code">5xx</span>
+				<h3>Server errors</h3>
+				<p>A broken backend does not get to look healthy.</p>
+			</article>
+			<article class="problem-card">
+				<span class="problem-code">DNS</span>
+				<h3>Dead domains</h3>
+				<p>Expired domains and bad records are treated as a hard death.</p>
+			</article>
+			<article class="problem-card">
+				<span class="problem-code">TLS</span>
+				<h3>Certificate trouble</h3>
+				<p>Expired or invalid certificates are flagged before users see them.</p>
+			</article>
+			<article class="problem-card">
+				<span class="problem-code">TIMEOUT</span>
+				<h3>Slow responses</h3>
+				<p>Calls over { humanDuration(t.CheckTimeout) } are recorded with the error and latency.</p>
+			</article>
+			<article class="problem-card">
+				<span class="problem-code">REDIRECT</span>
+				<h3>Redirect loops</h3>
+				<p>Chains longer than { itoa(t.MaxRedirects) } hops are stopped and reported.</p>
+			</article>
+			<article class="problem-card">
+				<span class="problem-code">BLOCKED</span>
+				<h3>Bouncers</h3>
+				<p>Servers that refuse bots do not count as failures. We back off and retry.</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<p class="kicker">Where it pays off</p>
+			<h2>Useful anywhere a URL is a promise.</h2>
+			<p class="section-sub">If someone clicks it, it should still work. LinkOrDie keeps the promises you cannot watch yourself.</p>
+		</div>
+		<div class="use-grid">
+			<article class="use-card">
+				<span class="problem-code">DOCS</span>
+				<h3>Documentation and wikis</h3>
+				<p>Reference links rot faster than the docs around them. Catch broken citations before readers do.</p>
+			</article>
+			<article class="use-card">
+				<span class="problem-code">PORTFOLIO</span>
+				<h3>Portfolios and side projects</h3>
+				<p>Demos, stores, and experiments you link to once and forget. Know when one stops answering.</p>
+			</article>
+			<article class="use-card">
+				<span class="problem-code">NEWSLETTER</span>
+				<h3>Newsletters and archives</h3>
+				<p>Old issues keep getting read. Keep the sources behind them alive or clearly marked dead.</p>
+			</article>
+			<article class="use-card">
+				<span class="problem-code">DEPS</span>
+				<h3>APIs and dependencies</h3>
+				<p>Vendor status pages and endpoints fail quietly. A dead link is often the first warning you get.</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<p class="kicker">Everything in one place</p>
+			<h2>Not just up or down.</h2>
+			<p class="section-sub">Your links, their history, and the reason behind every change — without digging through logs.</p>
+		</div>
+		<div class="feature-grid">
+			<article class="feature-card">
+				<span class="feature-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<circle cx="12" cy="12" r="9"/>
+						<path d="M12 8v4l3 2"/>
+					</svg>
+				</span>
+				<h2>States that mean something</h2>
+				<p>Pending, alive, flaky, dead. Every change is tied to the check that caused it.</p>
+			</article>
+			<article class="feature-card feature-card--spotlight feature-card--violet">
+				<span class="feature-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M3 12h4l2-7 4 14 2-7h6"/>
+					</svg>
+				</span>
+				<h2>Full check history</h2>
+				<p>Outcome, method, status code, latency, and error for every probe — one click away.</p>
+			</article>
+			<article class="feature-card feature-card--spotlight feature-card--orange">
+				<span class="feature-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+						<path d="M3 3v5h5"/>
+					</svg>
+				</span>
+				<h2>Recovery, remembered</h2>
+				<p>Dead links that come back are highlighted as resurrections instead of quietly resetting.</p>
+			</article>
+			<article class="feature-card">
+				<span class="feature-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.5l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z"/>
+					</svg>
+				</span>
+				<h2>Collections</h2>
+				<p>Group links by project, client, or environment so every dependency has a home.</p>
+			</article>
+			<article class="feature-card">
+				<span class="feature-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M4 7h16"/>
+						<path d="M5 7v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7"/>
+						<path d="M9 11v5M15 11v5"/>
+						<path d="M9 7V4h6v3"/>
+					</svg>
+				</span>
+				<h2>Cemetery</h2>
+				<p>Dead links are archived with their cause of death, not quietly deleted.</p>
+			</article>
+			<article class="feature-card">
+				<span class="feature-icon" aria-hidden="true">
+					<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/>
+						<path d="M10 21h4"/>
+					</svg>
+				</span>
+				<h2>Notifications</h2>
+				<p>The dashboard surfaces recent status changes, with the full details one click away.</p>
+			</article>
+		</div>
+	</section>
+
+	<section class="section">
+		<div class="section-head">
+			<p class="kicker">The numbers</p>
+			<h2>Timing, in plain sight.</h2>
+			<p class="section-sub">These values come from this running instance. Retries are paced by state, and schedules are jittered so checks never arrive in a stampede.</p>
+		</div>
+		<div class="timing-panel">
+			<dl class="timing-list">
+				<div class="timing-row">
+					<dt>First check after adding a link</dt>
+					<dd>{ humanDuration(t.PendingEvery) }</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Healthy links</dt>
+					<dd>every { humanDuration(t.AliveEvery) }</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Flaky links</dt>
+					<dd>every { humanDuration(t.FlakyEvery) }</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Dead links</dt>
+					<dd>every { humanDuration(t.DeadEvery) }</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Blocked responses</dt>
+					<dd>retry after { humanDuration(t.BlockedEvery) }</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Flaky threshold</dt>
+					<dd>{ itoa(t.FlakyAfter) } consecutive failures</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Dead threshold</dt>
+					<dd>{ itoa(t.DeadAfter) } consecutive failures</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Request timeout</dt>
+					<dd>{ humanDuration(t.CheckTimeout) } per check</dd>
+				</div>
+				<div class="timing-row">
+					<dt>Redirect limit</dt>
+					<dd>{ itoa(t.MaxRedirects) } hops</dd>
+				</div>
+			</dl>
+		</div>
+	</section>
+
+	<section class="open-source">
+		<div class="open-source-copy">
+			<p class="kicker">Open source</p>
+			<h2>Self-host it. Own the data.</h2>
+			<p class="section-sub">LinkOrDie is a small self-hosted service: a Go binary, Postgres, and your own server. No hosted account needed, no third party watching your links, no vendor holding your history.</p>
+			<ul class="os-list">
+				<li>Single Go service with a background checker</li>
+				<li>Postgres for links, checks, and transitions</li>
+				<li>Google or password login, your choice</li>
+				<li>Read it, fork it, or run it offline</li>
+			</ul>
+		</div>
+		<div class="os-actions">
+			<a class="btn btn-primary" href="https://github.com/viswajith275/LinkOrDie" target="_blank" rel="noopener">View on GitHub</a>
+			<a class="btn btn-secondary" href="https://github.com/viswajith275/LinkOrDie#readme" target="_blank" rel="noopener">Read the setup guide</a>
+		</div>
+	</section>
+
+	<section class="cta-band">
+		<div>
+			<p class="kicker">Start monitoring</p>
+			<h2>Know before your users do.</h2>
+			<p>Add your first link and let it prove itself. The first check is { humanDuration(t.PendingEvery) } away.</p>
+		</div>
+		<a class="btn btn-primary" href="/register">Create an account</a>
+	</section>
+
+	<footer class="site-footer">
+		<span class="footer-brand">LinkOrDie</span>
+		<span class="footer-note">Built for links that need to stay up.</span>
+		<div class="footer-links">
+			<a href="https://github.com/viswajith275/LinkOrDie" target="_blank" rel="noopener">GitHub</a>
+			<a href="/login">Sign in</a>
+			<a href="/register">Create an account</a>
+		</div>
+	</footer>
 }

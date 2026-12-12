@@ -16,29 +16,35 @@ templ Page(p PageProps) {
 }
 
 templ pageContent(p PageProps) {
-	<h1>Collections</h1>
-	<a href="/collections/new">New collection</a>
+	<header class="page-head">
+		<div>
+			<p class="kicker">Organize</p>
+			<h1>Collections</h1>
+			<p class="subtitle">Group links by project, client, or whatever keeps you organized.</p>
+		</div>
+		<a class="btn btn-primary" href="/collections/new">New collection</a>
+	</header>
 	@Section(p)
 }
 
 templ Section(p PageProps) {
-	<div id="collections-section">
+	<section id="collections-section" class="panel">
 		@Form(p.Form, true)
 		@List(p.Collections)
-	</div>
+	</section>
 }
 
 templ Form(p FormProps, useHTMX bool) {
 	<div id="collection-form-wrap">
 		if p.Error != "" {
-			<p role="alert">{ p.Error }</p>
+			<p role="alert" class="alert">{ p.Error }</p>
 		}
 		if useHTMX {
-			<form method="post" action="/collections" hx-post="/collections" hx-target="#collections-section" hx-swap="outerHTML">
+			<form class="stack-form" method="post" action="/collections" hx-post="/collections" hx-target="#collections-section" hx-swap="outerHTML">
 				@formFields(p, "Create collection")
 			</form>
 		} else {
-			<form method="post" action="/collections">
+			<form class="stack-form" method="post" action="/collections">
 				@formFields(p, "Create collection")
 			</form>
 		}
@@ -50,14 +56,14 @@ templ formFields(p FormProps, submitLabel string) {
 		Name
 		<input name="name" value={ p.Name } placeholder="e.g. Production APIs" required/>
 	</label>
-	<button type="submit">{ submitLabel }</button>
+	<button type="submit" class="btn btn-primary">{ submitLabel }</button>
 }
 
 // List is a reusable component, also usable as an htmx fragment.
 templ List(collections []domain.Summary) {
 	<div id="collections-list">
 		if len(collections) == 0 {
-			<p>No collections yet.</p>
+			<p class="empty">No collections yet. Group related links together.</p>
 		} else {
 			for _, summary := range collections {
 				@Card(summary)
@@ -67,9 +73,15 @@ templ List(collections []domain.Summary) {
 }
 
 templ Card(summary domain.Summary) {
-	<article>
-		<h2><a href={ templ.URL("/collections/" + summary.Collection.ID.String()) }>{ summary.Collection.Name }</a></h2>
-		<p>{ pluralize(summary.Links, "link") } · { pluralize(summary.Dead, "dead") }</p>
+	<article class="collection-card">
+		<h3><a href={ templ.URL("/collections/" + summary.Collection.ID.String()) }>{ summary.Collection.Name }</a></h3>
+		<p class="collection-counts">
+			<span>{ pluralize(summary.Links, "link") }</span>
+			if summary.Dead > 0 {
+				<span class="dot" aria-hidden="true">·</span>
+				<span class="dead-count">{ pluralize(summary.Dead, "dead") }</span>
+			}
+		</p>
 	</article>
 }
 
@@ -83,9 +95,16 @@ templ NewPage(p NewPageProps) {
 }
 
 templ newPageContent(p NewPageProps) {
-	<p><a href="/collections">All collections</a></p>
-	<h1>New collection</h1>
-	@Form(p.Form, false)
+	<p class="back-link"><a href="/collections">← All collections</a></p>
+	<header class="page-head">
+		<div>
+			<p class="kicker">New collection</p>
+			<h1>Create a collection</h1>
+		</div>
+	</header>
+	<section class="panel">
+		@Form(p.Form, false)
+	</section>
 }
 
 templ DetailPage(p DetailProps) {
@@ -98,21 +117,27 @@ templ DetailPage(p DetailProps) {
 }
 
 templ detailContent(p DetailProps) {
-	<p><a href="/collections">All collections</a></p>
+	<p class="back-link"><a href="/collections">← All collections</a></p>
 	@Header(p.Collection, p.RenameForm)
-	<h2>Links in collection</h2>
-	<p><a href={ templ.URL("/links/new?collection_id=" + p.Collection.ID.String()) }>Add link page</a></p>
+	<header class="page-head">
+		<div>
+			<h2>Links in collection</h2>
+		</div>
+		<a class="btn btn-primary" href={ templ.URL("/links/new?collection_id=" + p.Collection.ID.String()) }>Add link</a>
+	</header>
 	@linkview.Section(p.LinkForm, p.Links, "", false)
 }
 
 templ Header(collection domain.Collection, renameForm FormProps) {
-	<div id="collection-header">
+	<div id="collection-header" class="panel collection-header">
+		<p class="kicker">Collection</p>
 		<h1>{ collection.Name }</h1>
-		<p>Created { collection.CreatedAt.Format("2006-01-02 15:04:05") }</p>
+		<p class="subtitle">Created { collection.CreatedAt.Format("Jan 2, 2006 · 15:04") }</p>
 		if renameForm.Error != "" {
-			<p role="alert">{ renameForm.Error }</p>
+			<p role="alert" class="alert">{ renameForm.Error }</p>
 		}
 		<form
+			class="stack-form rename-form"
 			method="post"
 			action={ templ.URL("/collections/" + collection.ID.String()) }
 			hx-post={ "/collections/" + collection.ID.String() }
@@ -123,7 +148,7 @@ templ Header(collection domain.Collection, renameForm FormProps) {
 				Rename collection
 				<input name="name" value={ renameValue(collection.Name, renameForm.Name) } required/>
 			</label>
-			<button type="submit">Rename</button>
+			<button type="submit" class="btn">Rename</button>
 		</form>
 	</div>
 }

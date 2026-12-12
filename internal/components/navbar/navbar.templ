@@ -1,18 +1,24 @@
 package navbar
 
 templ Navbar(p Props) {
-	<header>
-		<a href="/dashboard">LinkOrDie</a>
-		<nav>
+	<header class="site-header">
+		<a class="brand" href="/dashboard">
+			<svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<path d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 6"/>
+				<path d="M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18"/>
+			</svg>
+			LinkOrDie
+		</a>
+		<nav class="nav-links" aria-label="Main">
 			<a class={ navClass(p.Active, "dashboard") } href="/dashboard">Dashboard</a>
 			<a class={ navClass(p.Active, "collections") } href="/collections">Collections</a>
 			<a class={ navClass(p.Active, "links") } href="/links">Links</a>
 			<a class={ navClass(p.Active, "cemetery") } href="/cemetery">Cemetery</a>
 		</nav>
-		<div>
-			<span>{ p.UserName }</span>
+		<div class="nav-user">
+			<span class="nav-user-name">{ p.UserName }</span>
 			<form method="post" action="/logout">
-				<button type="submit">Logout</button>
+				<button type="submit" class="btn btn-secondary btn-sm">Logout</button>
 			</form>
 		</div>
 	</header>

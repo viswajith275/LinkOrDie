@@ -11,7 +11,7 @@ import templruntime "github.com/a-h/templ/runtime"
 
 import "link_or_die/internal/components/layout"
 
-func Page() templ.Component {
+func Page(t Timings) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -28,7 +28,7 @@ func Page() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = layout.Bare(layout.BareProps{Title: "Keep every link honest", Content: content()}).Render(ctx, templ_7745c5c3_Buffer)
+		templ_7745c5c3_Err = layout.Bare(layout.BareProps{Title: "Keep every link honest", Content: content(t)}).Render(ctx, templ_7745c5c3_Buffer)
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -36,7 +36,7 @@ func Page() templ.Component {
 	})
 }
 
-func content() templ.Component {
+func content(t Timings) templ.Component {
 	return templruntime.GeneratedTemplate(func(templ_7745c5c3_Input templruntime.GeneratedComponentInput) (templ_7745c5c3_Err error) {
 		templ_7745c5c3_W, ctx := templ_7745c5c3_Input.Writer, templ_7745c5c3_Input.Context
 		if templ_7745c5c3_CtxErr := ctx.Err(); templ_7745c5c3_CtxErr != nil {
@@ -53,7 +53,254 @@ func content() templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<section><h1>LinkOrDie</h1><p>Track every link. Watch it fail. Bring it back. Or bury it properly.</p><a href=\"/register\">Create an account</a> <a href=\"/login\">Login</a></section>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 1, "<header class=\"landing-header\"><a class=\"brand\" href=\"/\"><svg class=\"brand-mark\" width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 6\"></path> <path d=\"M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18\"></path></svg> LinkOrDie</a><div class=\"landing-actions\"><a class=\"btn btn-ghost\" href=\"https://github.com/viswajith275/LinkOrDie\" target=\"_blank\" rel=\"noopener\">GitHub</a> <a class=\"btn btn-ghost\" href=\"/login\">Sign in</a> <a class=\"btn btn-primary\" href=\"/register\">Get started</a></div></header><section class=\"hero\"><p class=\"hero-kicker\">Link monitoring with memory</p><h1>Keep every link<br>honest.</h1><p class=\"hero-tagline\">LinkOrDie checks your links on a schedule, tells you when one starts failing, and remembers every recovery. No silent 404s, no mystery redirects.</p><div class=\"hero-actions\"><a class=\"btn btn-primary\" href=\"/register\">Start monitoring free</a> <a class=\"btn btn-secondary\" href=\"/login\">Sign in</a></div><p class=\"hero-note\">First check runs ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var3 string
+		templ_7745c5c3_Var3, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.PendingEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 33, Col: 71}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var3))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 2, " after you add a link.</p></section><section class=\"section statement\"><div class=\"statement-grid\"><div class=\"statement-lead\"><p class=\"kicker\">The problem</p><h2>Link rot does not announce itself.</h2><p class=\"section-sub\">A URL that worked last quarter can quietly become a 404, an expired domain, or a redirect to somewhere unexpected. Most link checkers give you a red dot and move on — leaving you to work out what changed and whether it ever came back.</p></div><div class=\"statement-points\"><article class=\"statement-point\"><span class=\"statement-index\">01</span><h3>Breakage is silent</h3><p>Pages move, certificates lapse, and domains expire without anyone noticing until a visitor hits a dead end.</p></article><article class=\"statement-point\"><span class=\"statement-index\">02</span><h3>One check is not enough</h3><p>Timeouts and rate limits look like failures. A single probe cannot tell a broken server from a flaky moment.</p></article><article class=\"statement-point\"><span class=\"statement-index\">03</span><h3>History gets lost</h3><p>A green tick today says nothing about yesterday. Without transitions, recovery is indistinguishable from luck.</p></article></div></div></section><section class=\"section\"><div class=\"section-head\"><p class=\"kicker\">The lifecycle</p><h2>Every link has a story.</h2><p class=\"section-sub\">A link moves through four states. Checks are scheduled by state, so a failing link gets attention faster without hammering healthy sites.</p></div><ol class=\"timeline\"><li class=\"timeline-step\"><span class=\"badge badge--pending\">pending</span><h3>First check</h3><p>New links wait ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var4 string
+		templ_7745c5c3_Var4, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.PendingEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 73, Col: 53}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var4))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, " before the first probe.</p></li><li class=\"timeline-step\"><span class=\"badge badge--alive\">alive</span><h3>Healthy</h3><p>Rechecked every ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var5 string
+		templ_7745c5c3_Var5, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.AliveEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 78, Col: 52}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var5))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 4, ". A success resets the failure count.</p></li><li class=\"timeline-step\"><span class=\"badge badge--flaky\">flaky</span><h3>Flaky</h3><p>Starts after ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var6 string
+		templ_7745c5c3_Var6, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(t.FlakyAfter))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 83, Col: 40}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var6))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 5, " consecutive failures, then retries every ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var7 string
+		templ_7745c5c3_Var7, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.FlakyEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 83, Col: 113}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var7))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 6, ".</p></li><li class=\"timeline-step\"><span class=\"badge badge--dead\">dead</span><h3>Dead</h3><p>After ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var8 string
+		templ_7745c5c3_Var8, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(t.DeadAfter))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 88, Col: 32}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var8))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, " consecutive failures, or immediately on 404, 410, or DNS failure. Retries every ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var9 string
+		templ_7745c5c3_Var9, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.DeadEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 88, Col: 143}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var9))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 8, ".</p></li><li class=\"timeline-step\"><span class=\"badge badge--alive\">alive</span><h3>Resurrected</h3><p>A dead link that answers is marked alive again and recorded as a recovery.</p></li></ol></section><section class=\"section\"><div class=\"section-head\"><p class=\"kicker\">The usual suspects</p><h2>What we catch.</h2><p class=\"section-sub\">Links rarely fail politely. Every check records the outcome, status code, latency, and the error behind it.</p></div><div class=\"problem-grid\"><article class=\"problem-card\"><span class=\"problem-code\">404 / 410</span><h3>Gone for good</h3><p>Removed, renamed, or expired pages are caught on the next check.</p></article><article class=\"problem-card\"><span class=\"problem-code\">5xx</span><h3>Server errors</h3><p>A broken backend does not get to look healthy.</p></article><article class=\"problem-card\"><span class=\"problem-code\">DNS</span><h3>Dead domains</h3><p>Expired domains and bad records are treated as a hard death.</p></article><article class=\"problem-card\"><span class=\"problem-code\">TLS</span><h3>Certificate trouble</h3><p>Expired or invalid certificates are flagged before users see them.</p></article><article class=\"problem-card\"><span class=\"problem-code\">TIMEOUT</span><h3>Slow responses</h3><p>Calls over ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var10 string
+		templ_7745c5c3_Var10, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.CheckTimeout))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 128, Col: 49}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var10))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 9, " are recorded with the error and latency.</p></article><article class=\"problem-card\"><span class=\"problem-code\">REDIRECT</span><h3>Redirect loops</h3><p>Chains longer than ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var11 string
+		templ_7745c5c3_Var11, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(t.MaxRedirects))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 133, Col: 48}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var11))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 10, " hops are stopped and reported.</p></article><article class=\"problem-card\"><span class=\"problem-code\">BLOCKED</span><h3>Bouncers</h3><p>Servers that refuse bots do not count as failures. We back off and retry.</p></article></div></section><section class=\"section\"><div class=\"section-head\"><p class=\"kicker\">Where it pays off</p><h2>Useful anywhere a URL is a promise.</h2><p class=\"section-sub\">If someone clicks it, it should still work. LinkOrDie keeps the promises you cannot watch yourself.</p></div><div class=\"use-grid\"><article class=\"use-card\"><span class=\"problem-code\">DOCS</span><h3>Documentation and wikis</h3><p>Reference links rot faster than the docs around them. Catch broken citations before readers do.</p></article><article class=\"use-card\"><span class=\"problem-code\">PORTFOLIO</span><h3>Portfolios and side projects</h3><p>Demos, stores, and experiments you link to once and forget. Know when one stops answering.</p></article><article class=\"use-card\"><span class=\"problem-code\">NEWSLETTER</span><h3>Newsletters and archives</h3><p>Old issues keep getting read. Keep the sources behind them alive or clearly marked dead.</p></article><article class=\"use-card\"><span class=\"problem-code\">DEPS</span><h3>APIs and dependencies</h3><p>Vendor status pages and endpoints fail quietly. A dead link is often the first warning you get.</p></article></div></section><section class=\"section\"><div class=\"section-head\"><p class=\"kicker\">Everything in one place</p><h2>Not just up or down.</h2><p class=\"section-sub\">Your links, their history, and the reason behind every change — without digging through logs.</p></div><div class=\"feature-grid\"><article class=\"feature-card\"><span class=\"feature-icon\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"12\" r=\"9\"></circle> <path d=\"M12 8v4l3 2\"></path></svg></span><h2>States that mean something</h2><p>Pending, alive, flaky, dead. Every change is tied to the check that caused it.</p></article><article class=\"feature-card feature-card--spotlight feature-card--violet\"><span class=\"feature-icon\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12h4l2-7 4 14 2-7h6\"></path></svg></span><h2>Full check history</h2><p>Outcome, method, status code, latency, and error for every probe — one click away.</p></article><article class=\"feature-card feature-card--spotlight feature-card--orange\"><span class=\"feature-icon\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 12a9 9 0 1 0 3-6.7L3 8\"></path> <path d=\"M3 3v5h5\"></path></svg></span><h2>Recovery, remembered</h2><p>Dead links that come back are highlighted as resurrections instead of quietly resetting.</p></article><article class=\"feature-card\"><span class=\"feature-icon\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20h16a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1h-7.5l-2-2H4a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1Z\"></path></svg></span><h2>Collections</h2><p>Group links by project, client, or environment so every dependency has a home.</p></article><article class=\"feature-card\"><span class=\"feature-icon\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 7h16\"></path> <path d=\"M5 7v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V7\"></path> <path d=\"M9 11v5M15 11v5\"></path> <path d=\"M9 7V4h6v3\"></path></svg></span><h2>Cemetery</h2><p>Dead links are archived with their cause of death, not quietly deleted.</p></article><article class=\"feature-card\"><span class=\"feature-icon\" aria-hidden=\"true\"><svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9\"></path> <path d=\"M10 21h4\"></path></svg></span><h2>Notifications</h2><p>The dashboard surfaces recent status changes, with the full details one click away.</p></article></div></section><section class=\"section\"><div class=\"section-head\"><p class=\"kicker\">The numbers</p><h2>Timing, in plain sight.</h2><p class=\"section-sub\">These values come from this running instance. Retries are paced by state, and schedules are jittered so checks never arrive in a stampede.</p></div><div class=\"timing-panel\"><dl class=\"timing-list\"><div class=\"timing-row\"><dt>First check after adding a link</dt><dd>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var12 string
+		templ_7745c5c3_Var12, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.PendingEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 253, Col: 40}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var12))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 11, "</dd></div><div class=\"timing-row\"><dt>Healthy links</dt><dd>every ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var13 string
+		templ_7745c5c3_Var13, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.AliveEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 257, Col: 44}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var13))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 12, "</dd></div><div class=\"timing-row\"><dt>Flaky links</dt><dd>every ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var14 string
+		templ_7745c5c3_Var14, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.FlakyEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 261, Col: 44}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var14))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 13, "</dd></div><div class=\"timing-row\"><dt>Dead links</dt><dd>every ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var15 string
+		templ_7745c5c3_Var15, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.DeadEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 265, Col: 43}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var15))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 14, "</dd></div><div class=\"timing-row\"><dt>Blocked responses</dt><dd>retry after ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var16 string
+		templ_7745c5c3_Var16, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.BlockedEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 269, Col: 52}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var16))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 15, "</dd></div><div class=\"timing-row\"><dt>Flaky threshold</dt><dd>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var17 string
+		templ_7745c5c3_Var17, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(t.FlakyAfter))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 273, Col: 29}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var17))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 16, " consecutive failures</dd></div><div class=\"timing-row\"><dt>Dead threshold</dt><dd>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var18 string
+		templ_7745c5c3_Var18, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(t.DeadAfter))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 277, Col: 28}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var18))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 17, " consecutive failures</dd></div><div class=\"timing-row\"><dt>Request timeout</dt><dd>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var19 string
+		templ_7745c5c3_Var19, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.CheckTimeout))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 281, Col: 40}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var19))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 18, " per check</dd></div><div class=\"timing-row\"><dt>Redirect limit</dt><dd>")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var20 string
+		templ_7745c5c3_Var20, templ_7745c5c3_Err = templ.JoinStringErrs(itoa(t.MaxRedirects))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 285, Col: 31}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var20))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 19, " hops</dd></div></dl></div></section><section class=\"open-source\"><div class=\"open-source-copy\"><p class=\"kicker\">Open source</p><h2>Self-host it. Own the data.</h2><p class=\"section-sub\">LinkOrDie is a small self-hosted service: a Go binary, Postgres, and your own server. No hosted account needed, no third party watching your links, no vendor holding your history.</p><ul class=\"os-list\"><li>Single Go service with a background checker</li><li>Postgres for links, checks, and transitions</li><li>Google or password login, your choice</li><li>Read it, fork it, or run it offline</li></ul></div><div class=\"os-actions\"><a class=\"btn btn-primary\" href=\"https://github.com/viswajith275/LinkOrDie\" target=\"_blank\" rel=\"noopener\">View on GitHub</a> <a class=\"btn btn-secondary\" href=\"https://github.com/viswajith275/LinkOrDie#readme\" target=\"_blank\" rel=\"noopener\">Read the setup guide</a></div></section><section class=\"cta-band\"><div><p class=\"kicker\">Start monitoring</p><h2>Know before your users do.</h2><p>Add your first link and let it prove itself. The first check is ")
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		var templ_7745c5c3_Var21 string
+		templ_7745c5c3_Var21, templ_7745c5c3_Err = templ.JoinStringErrs(humanDuration(t.PendingEvery))
+		if templ_7745c5c3_Err != nil {
+			return templ.Error{Err: templ_7745c5c3_Err, FileName: `internal/components/landing/landing.templ`, Line: 313, Col: 101}
+		}
+		_, templ_7745c5c3_Err = templ_7745c5c3_Buffer.WriteString(templ.EscapeString(templ_7745c5c3_Var21))
+		if templ_7745c5c3_Err != nil {
+			return templ_7745c5c3_Err
+		}
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 20, " away.</p></div><a class=\"btn btn-primary\" href=\"/register\">Create an account</a></section><footer class=\"site-footer\"><span class=\"footer-brand\">LinkOrDie</span> <span class=\"footer-note\">Built for links that need to stay up.</span><div class=\"footer-links\"><a href=\"https://github.com/viswajith275/LinkOrDie\" target=\"_blank\" rel=\"noopener\">GitHub</a> <a href=\"/login\">Sign in</a> <a href=\"/register\">Create an account</a></div></footer>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

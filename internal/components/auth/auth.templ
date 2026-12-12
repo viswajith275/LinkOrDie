@@ -11,11 +11,13 @@ templ LoginPage(view domain.LoginView) {
 }
 
 templ LoginForm(view domain.LoginView) {
-	<h1>Login</h1>
+	<p class="kicker">Welcome back</p>
+	<h1>Sign in</h1>
+	<p class="subtitle">Keep your links healthy and catch failures early.</p>
 	if view.Error != "" {
-		<p role="alert">{ view.Error }</p>
+		<p role="alert" class="alert">{ view.Error }</p>
 	}
-	<form method="post" action="/login">
+	<form class="auth-form" method="post" action="/login">
 		<label>
 			Username
 			<input name="username" value={ view.Username } autocomplete="username" required/>
@@ -24,10 +26,11 @@ templ LoginForm(view domain.LoginView) {
 			Password
 			<input name="password" type="password" autocomplete="current-password" required/>
 		</label>
-		<button type="submit">Login</button>
+		<button type="submit" class="btn btn-primary">Sign in</button>
 	</form>
-	<a href="/auth/google">Login with Google</a>
-	<p>No account yet? <a href="/register">Register</a></p>
+	<div class="auth-or"><span>or</span></div>
+	<a class="btn btn-google" href="/auth/google">Continue with Google</a>
+	<p class="auth-switch">New here? <a href="/register">Create an account</a></p>
 }
 
 templ RegisterPage(view user.RegisterView) {
@@ -35,11 +38,13 @@ templ RegisterPage(view user.RegisterView) {
 }
 
 templ RegisterForm(view user.RegisterView) {
-	<h1>Register</h1>
+	<p class="kicker">Get started</p>
+	<h1>Create an account</h1>
+	<p class="subtitle">Add your links once. We will keep checking them.</p>
 	if view.Error != "" {
-		<p role="alert">{ view.Error }</p>
+		<p role="alert" class="alert">{ view.Error }</p>
 	}
-	<form method="post" action="/register">
+	<form class="auth-form" method="post" action="/register">
 		<label>
 			Username
 			<input name="username" value={ view.Username } autocomplete="username" required/>
@@ -52,8 +57,9 @@ templ RegisterForm(view user.RegisterView) {
 			Password
 			<input name="password" type="password" autocomplete="new-password" required/>
 		</label>
-		<button type="submit">Register</button>
+		<button type="submit" class="btn btn-primary">Create account</button>
 	</form>
-	<a href="/auth/google">Register with Google</a>
-	<p>Already have an account? <a href="/login">Login</a></p>
+	<div class="auth-or"><span>or</span></div>
+	<a class="btn btn-google" href="/auth/google">Continue with Google</a>
+	<p class="auth-switch">Already have an account? <a href="/login">Sign in</a></p>
 }

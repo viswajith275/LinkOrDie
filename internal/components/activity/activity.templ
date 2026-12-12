@@ -6,83 +6,113 @@ import (
 )
 
 templ ChecksList(checks []domain.Check, refreshURL string, showLink bool) {
-	<section id="checks-list">
-		<h3>Recent checks</h3>
-		if refreshURL != "" {
-			<button type="button" hx-get={ refreshURL } hx-target="#checks-list" hx-swap="outerHTML">Refresh checks</button>
-		}
+	<section id="checks-list" class="activity-block">
+		<div class="panel-head">
+			<h3>Recent checks</h3>
+			if refreshURL != "" {
+				<button type="button" class="btn btn-ghost btn-sm" hx-get={ refreshURL } hx-target="#checks-list" hx-swap="outerHTML">Refresh checks</button>
+			}
+		</div>
 		if len(checks) == 0 {
-			<p>No checks recorded yet.</p>
+			<p class="empty">No checks recorded yet.</p>
 		} else {
-			<table>
-				<thead>
-					<tr>
-						<th>Time</th>
-						if showLink {
-							<th>Link</th>
-						}
-						<th>Outcome</th>
-						<th>Method</th>
-						<th>Status</th>
-						<th>Latency</th>
-						<th>Error</th>
-					</tr>
-				</thead>
-				<tbody>
-					for _, ch := range checks {
-						<tr>
-							<td>{ formatTime(ch.CheckedAt) }</td>
-							if showLink {
-								<td><a href={ templ.URL("/links/" + ch.LinkID.String()) }>View link</a></td>
+			<div class="log-list">
+				for _, ch := range checks {
+					<details class="log">
+						<summary class="log-summary">
+							<span class={ outcomeClass(ch.Outcome) } aria-hidden="true"></span>
+							<span class="log-title">{ formatOutcome(ch.Outcome) }</span>
+							if ch.StatusCode != nil {
+								<span class="log-hint">{ formatStatus(ch.StatusCode) }</span>
 							}
-							<td>{ ch.Outcome }</td>
-							<td>{ ch.Method }</td>
-							<td>{ formatStatus(ch.StatusCode) }</td>
-							<td>{ strconv.Itoa(int(ch.ElapsedMS)) } ms</td>
-							<td>{ derefString(ch.Error) }</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+							<time class="log-time" datetime={ ch.CheckedAt.Format("2006-01-02T15:04:05Z07:00") }>{ formatTime(ch.CheckedAt) }</time>
+							<span class="chevron" aria-hidden="true"></span>
+						</summary>
+						<dl class="log-detail">
+							if showLink {
+								<div>
+									<dt>Link</dt>
+									<dd><a href={ templ.URL("/links/" + ch.LinkID.String()) }>View link</a></dd>
+								</div>
+							}
+							<div>
+								<dt>Method</dt>
+								<dd>{ ch.Method }</dd>
+							</div>
+							<div>
+								<dt>Status</dt>
+								<dd>{ formatStatus(ch.StatusCode) }</dd>
+							</div>
+							<div>
+								<dt>Latency</dt>
+								<dd>{ strconv.Itoa(int(ch.ElapsedMS)) } ms</dd>
+							</div>
+							if ch.Error != nil && *ch.Error != "" {
+								<div class="log-detail-wide">
+									<dt>Error</dt>
+									<dd>{ *ch.Error }</dd>
+								</div>
+							}
+							if ch.FinalURL != nil && *ch.FinalURL != "" {
+								<div class="log-detail-wide">
+									<dt>Final URL</dt>
+									<dd>{ *ch.FinalURL }</dd>
+								</div>
+							}
+						</dl>
+					</details>
+				}
+			</div>
 		}
 	</section>
 }
 
 templ TransitionsList(transitions []domain.Transition, refreshURL string, showLink bool) {
-	<section id="transitions-list">
-		<h3>State transitions</h3>
-		if refreshURL != "" {
-			<button type="button" hx-get={ refreshURL } hx-target="#transitions-list" hx-swap="outerHTML">Refresh transitions</button>
-		}
+	<section id="transitions-list" class="activity-block">
+		<div class="panel-head">
+			<h3>State transitions</h3>
+			if refreshURL != "" {
+				<button type="button" class="btn btn-ghost btn-sm" hx-get={ refreshURL } hx-target="#transitions-list" hx-swap="outerHTML">Refresh transitions</button>
+			}
+		</div>
 		if len(transitions) == 0 {
-			<p>No state transitions yet.</p>
+			<p class="empty">No state transitions yet.</p>
 		} else {
-			<table>
-				<thead>
-					<tr>
-						<th>Time</th>
-						if showLink {
-							<th>Link</th>
-						}
-						<th>Transition</th>
-						<th>Outcome</th>
-						<th>Cause</th>
-					</tr>
-				</thead>
-				<tbody>
-					for _, tr := range transitions {
-						<tr>
-							<td>{ formatTime(tr.OccurredAt) }</td>
+			<div class="log-list">
+				for _, tr := range transitions {
+					<details class="log">
+						<summary class="log-summary">
+							<span class="transition-cell">
+								<span class={ stateClass(tr.FromState) }>{ tr.FromState }</span>
+								<span class="arrow" aria-hidden="true">→</span>
+								<span class={ stateClass(tr.ToState) }>{ tr.ToState }</span>
+							</span>
+							<time class="log-time" datetime={ tr.OccurredAt.Format("2006-01-02T15:04:05Z07:00") }>{ formatTime(tr.OccurredAt) }</time>
+							<span class="chevron" aria-hidden="true"></span>
+						</summary>
+						<dl class="log-detail">
 							if showLink {
-								<td><a href={ templ.URL("/links/" + tr.LinkID.String()) }>View link</a></td>
+								<div>
+									<dt>Link</dt>
+									<dd><a href={ templ.URL("/links/" + tr.LinkID.String()) }>View link</a></dd>
+								</div>
 							}
-							<td>{ tr.FromState } -&gt; { tr.ToState }</td>
-							<td>{ derefString(tr.Outcome) }</td>
-							<td>{ derefString(tr.Cause) }</td>
-						</tr>
-					}
-				</tbody>
-			</table>
+							if tr.Outcome != nil && *tr.Outcome != "" {
+								<div>
+									<dt>Outcome</dt>
+									<dd>{ *tr.Outcome }</dd>
+								</div>
+							}
+							if tr.Cause != nil && *tr.Cause != "" {
+								<div class="log-detail-wide">
+									<dt>Cause</dt>
+									<dd>{ *tr.Cause }</dd>
+								</div>
+							}
+						</dl>
+					</details>
+				}
+			</div>
 		}
 	</section>
 }

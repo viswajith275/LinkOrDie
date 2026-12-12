@@ -9,7 +9,12 @@ templ document(title string) {
 	<head>
 		<meta charset="utf-8"/>
 		<meta name="viewport" content="width=device-width, initial-scale=1"/>
+		<meta name="theme-color" content="#090909"/>
 		<title>{ title } · LinkOrDie</title>
+		<link rel="preconnect" href="https://fonts.googleapis.com"/>
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+		<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+		<link rel="stylesheet" href="/static/css/theme.css"/>
 		<script src="https://unpkg.com/htmx.org@2.0.4"></script>
 	</head>
 }
@@ -19,9 +24,9 @@ templ App(p AppProps) {
 	<!DOCTYPE html>
 	<html lang="en">
 		@document(p.Title)
-		<body>
+		<body class="layout-app">
 			@navbar.Navbar(navbar.Props{UserName: p.UserName, Active: p.Active})
-			<main>
+			<main class="app-main">
 				@p.Content
 			</main>
 		</body>
@@ -33,9 +38,11 @@ templ Auth(p AuthProps) {
 	<!DOCTYPE html>
 	<html lang="en">
 		@document(p.Title)
-		<body>
-			<main>
-				@p.Content
+		<body class="layout-auth">
+			<main class="auth-shell">
+				<div class="auth-card">
+					@p.Content
+				</div>
 			</main>
 		</body>
 	</html>
@@ -46,8 +53,8 @@ templ Bare(p BareProps) {
 	<!DOCTYPE html>
 	<html lang="en">
 		@document(p.Title)
-		<body>
-			<main>
+		<body class="layout-bare">
+			<main class="public-main">
 				@p.Content
 			</main>
 		</body>
