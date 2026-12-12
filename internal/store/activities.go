@@ -65,7 +65,8 @@ func (r *ActivityRepository) ListTransitionsByLink(ctx context.Context, userID, 
 
 func (r *ActivityRepository) listTransitions(ctx context.Context, userID uuid.UUID, linkID *uuid.UUID, limit int) ([]links.Transition, error) {
 	rows, err := r.db.Query(ctx, `
-		SELECT t.id, t.link_id, t.from_state, t.to_state, t.outcome, t.cause,
+		SELECT t.id, t.link_id, COALESCE(NULLIF(l.title, ''), l.host),
+		       t.from_state, t.to_state, t.outcome, t.cause,
 		       t.occurred_at, t.acknowledged_at
 		FROM transitions t
 		JOIN links l ON l.id = t.link_id
@@ -81,8 +82,8 @@ func (r *ActivityRepository) listTransitions(ctx context.Context, userID uuid.UU
 	var out []links.Transition
 	for rows.Next() {
 		var transition links.Transition
-		if err := rows.Scan(&transition.ID, &transition.LinkID, &transition.FromState,
-			&transition.ToState, &transition.Outcome, &transition.Cause,
+		if err := rows.Scan(&transition.ID, &transition.LinkID, &transition.LinkTitle,
+			&transition.FromState, &transition.ToState, &transition.Outcome, &transition.Cause,
 			&transition.OccurredAt, &transition.AcknowledgedAt); err != nil {
 			return nil, err
 		}

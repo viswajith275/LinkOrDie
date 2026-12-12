@@ -38,6 +38,7 @@ func TestGinRoutesDoNotPanicAndMatchStaticOverParam(t *testing.T) {
 	r.GET("/links/new", func(c *gin.Context) { c.String(http.StatusOK, "links-new") })
 	r.POST("/links", func(c *gin.Context) { c.String(http.StatusOK, "links-create") })
 	r.GET("/links/:id", func(c *gin.Context) { c.String(http.StatusOK, "links-show:"+c.Param("id")) })
+	r.POST("/links/:id", func(c *gin.Context) { c.String(http.StatusOK, "links-update:"+c.Param("id")) })
 	r.DELETE("/links/:id", func(c *gin.Context) { c.String(http.StatusOK, "links-delete:"+c.Param("id")) })
 	r.POST("/links/:id/delete", func(c *gin.Context) { c.String(http.StatusOK, "links-post-delete:"+c.Param("id")) })
 	r.GET("/links/:id/checks", func(c *gin.Context) { c.String(http.StatusOK, "links-checks:"+c.Param("id")) })
@@ -52,6 +53,7 @@ func TestGinRoutesDoNotPanicAndMatchStaticOverParam(t *testing.T) {
 		{"GET", "/collections/123", "show:123"},
 		{"GET", "/links/new", "links-new"},
 		{"GET", "/links/456", "links-show:456"},
+		{"POST", "/links/456", "links-update:456"},
 		{"GET", "/links/456/checks", "links-checks:456"},
 		{"GET", "/links/456/transitions", "links-transitions:456"},
 		{"DELETE", "/links/456", "links-delete:456"},
@@ -96,7 +98,23 @@ func TestAuthMiddlewareHTMXRedirect(t *testing.T) {
 	}
 }
 
-func TestBuildCollectionSummariesAndLinkViews(t *testing.T) {
+func TestParseLimitQueryClamps(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+
+	huge, _ := gin.CreateTestContext(httptest.NewRecorder())
+	huge.Request = httptest.NewRequest(http.MethodGet, "/activity/checks?limit=2000000000", nil)
+	if got := parseLimitQuery(huge); got != 100 {
+		t.Fatalf("parseLimitQuery(huge) = %d, want 100", got)
+	}
+
+	ten, _ := gin.CreateTestContext(httptest.NewRecorder())
+	ten.Request = httptest.NewRequest(http.MethodGet, "/activity/checks?limit=10", nil)
+	if got := parseLimitQuery(ten); got != 10 {
+		t.Fatalf("parseLimitQuery(10) = %d, want 10", got)
+	}
+}
+
+func TestBuildLinkViews(t *testing.T) {
 	colA := uuid.New()
 	colB := uuid.New()
 	cols := []collections.Collection{
@@ -107,17 +125,6 @@ func TestBuildCollectionSummariesAndLinkViews(t *testing.T) {
 		{ID: uuid.New(), CollectionID: &colA, State: "alive", Host: "a.com", URL: "https://a.com"},
 		{ID: uuid.New(), CollectionID: &colA, State: "dead", Host: "b.com", URL: "https://b.com"},
 		{ID: uuid.New(), CollectionID: nil, State: "dead", Host: "c.com", URL: "https://c.com"},
-	}
-
-	summaries := buildCollectionSummaries(cols, allLinks)
-	if len(summaries) != 2 {
-		t.Fatalf("len(summaries) = %d, want 2", len(summaries))
-	}
-	if summaries[0].Links != 2 || summaries[0].Dead != 1 {
-		t.Fatalf("colA summary = %+v, want Links=2 Dead=1", summaries[0])
-	}
-	if summaries[1].Links != 0 || summaries[1].Dead != 0 {
-		t.Fatalf("colB summary = %+v, want Links=0 Dead=0", summaries[1])
 	}
 
 	deadViews := buildLinkViews(allLinks, cols, "dead")
@@ -184,6 +191,7 @@ func TestTemplComponentsRenderHTMXAttributes(t *testing.T) {
 	}
 	for _, want := range []string{
 		`hx-delete="/links/` + linkID.String() + `?redirect=true"`,
+		`action="/links/` + linkID.String() + `"`,
 		`hx-get="/links/` + linkID.String() + `/checks"`,
 		`hx-get="/links/` + linkID.String() + `/transitions"`,
 	} {

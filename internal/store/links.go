@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"fmt"
 	"link_or_die/internal/apperror"
 	"link_or_die/internal/domains/links"
 	"time"
@@ -35,35 +36,72 @@ func (r *LinkRepository) Create(ctx context.Context, l *links.Link) (*links.Link
 	return l, nil
 }
 
-func (r *LinkRepository) ListByUser(ctx context.Context, userID uuid.UUID) ([]links.Link, error) {
-	rows, err := r.db.Query(ctx, `
-		SELECT id, user_id, collection_id, url, normalized_url, url_hash, host, title,
-		       state, last_outcome, last_status_code, last_error, cause_of_death,
-		       consecutive_failures, total_failures, resurrected_count,
-		       last_checked_at, last_ok_at, died_at, next_check_at, created_at, updated_at
-		FROM links
-		WHERE user_id = $1
-		ORDER BY collection_id NULLS LAST, created_at DESC
-	`, userID)
+func (r *LinkRepository) ListViews(ctx context.Context, userID uuid.UUID, state string) ([]links.View, error) {
+	return r.listViews(ctx, userID, state, 0)
+}
+
+func (r *LinkRepository) ListRecentViews(ctx context.Context, userID uuid.UUID, limit int) ([]links.View, error) {
+	return r.listViews(ctx, userID, "", limit)
+}
+
+func (r *LinkRepository) listViews(ctx context.Context, userID uuid.UUID, state string, limit int) ([]links.View, error) {
+	query := `
+		SELECT l.id, l.user_id, l.collection_id, l.url, l.normalized_url, l.url_hash, l.host, l.title,
+		       l.state, l.last_outcome, l.last_status_code, l.last_error, l.cause_of_death,
+		       l.consecutive_failures, l.total_failures, l.resurrected_count,
+		       l.last_checked_at, l.last_ok_at, l.died_at, l.next_check_at, l.created_at, l.updated_at,
+		       COALESCE(c.name, '')
+		FROM links l
+		LEFT JOIN collections c ON c.id = l.collection_id
+		WHERE l.user_id = $1`
+	args := []any{userID}
+
+	if state != "" {
+		query += ` AND l.state = $2::link_state`
+		args = append(args, state)
+	}
+	query += ` ORDER BY l.created_at DESC`
+	if limit > 0 {
+		query += fmt.Sprintf(" LIMIT $%d", len(args)+1)
+		args = append(args, limit)
+	}
+
+	rows, err := r.db.Query(ctx, query, args...)
 	if err != nil {
 		return nil, translatePgError(err, "listing links")
 	}
 	defer rows.Close()
 
-	var out []links.Link
+	var out []links.View
 	for rows.Next() {
-		var l links.Link
+		var v links.View
+		l := &v.Link
 		if err := rows.Scan(
 			&l.ID, &l.UserID, &l.CollectionID, &l.URL, &l.NormalizedURL, &l.URLHash,
 			&l.Host, &l.Title, &l.State, &l.LastOutcome, &l.LastStatusCode, &l.LastError,
 			&l.CauseOfDeath, &l.ConsecutiveFailures, &l.TotalFailures, &l.ResurrectedCount,
 			&l.LastCheckedAt, &l.LastOKAt, &l.DiedAt, &l.NextCheckAt, &l.CreatedAt, &l.UpdatedAt,
+			&v.CollectionName,
 		); err != nil {
 			return nil, err
 		}
-		out = append(out, l)
+		out = append(out, v)
 	}
 	return out, rows.Err()
+}
+
+func (r *LinkRepository) Update(ctx context.Context, userID, id uuid.UUID, title *string, collectionID *uuid.UUID) (*links.Link, error) {
+	tag, err := r.db.Exec(ctx, `
+		UPDATE links SET title = $3, collection_id = $4
+		WHERE id = $1 AND user_id = $2
+	`, id, userID, title, collectionID)
+	if err != nil {
+		return nil, translatePgError(err, "updating link")
+	}
+	if tag.RowsAffected() == 0 {
+		return nil, apperror.ErrNotFound
+	}
+	return r.FindByID(ctx, id, userID)
 }
 
 func (r *LinkRepository) ListByCollection(ctx context.Context, userID uuid.UUID, collectionID uuid.UUID) ([]links.Link, error) {

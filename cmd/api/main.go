@@ -99,6 +99,8 @@ func main() {
 		authed.GET("/links/new", linkHandler.New)
 		authed.POST("/links", linkHandler.Create)
 		authed.GET("/links/:id", linkHandler.Show)
+		authed.POST("/links/:id", linkHandler.Update)
+		authed.PUT("/links/:id", linkHandler.Update)
 		authed.DELETE("/links/:id", linkHandler.Delete)
 		authed.POST("/links/:id/delete", linkHandler.Delete)
 		authed.GET("/links/:id/checks", activityHandler.LinkChecks)

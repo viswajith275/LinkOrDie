@@ -241,14 +241,5 @@ func (h *CollectionHandler) Update(c *gin.Context) {
 }
 
 func (h *CollectionHandler) loadSummaries(c *gin.Context, uid uuid.UUID) ([]collections.Summary, error) {
-	ctx := c.Request.Context()
-	cols, err := h.svc.List(ctx, uid)
-	if err != nil {
-		return nil, err
-	}
-	allLinks, err := h.links.List(ctx, uid)
-	if err != nil {
-		return nil, err
-	}
-	return buildCollectionSummaries(cols, allLinks), nil
+	return h.svc.ListSummaries(c.Request.Context(), uid)
 }

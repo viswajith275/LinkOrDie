@@ -42,21 +42,13 @@ func (h *LinkHandler) List(c *gin.Context) {
 		return
 	}
 	ctx := c.Request.Context()
-	state := strings.TrimSpace(c.Query("state"))
+	state := validLinkState(strings.TrimSpace(c.Query("state")))
 
-	allLinks, err := h.svc.List(ctx, uid)
+	views, err := h.svc.ListViews(ctx, uid, state)
 	if err != nil {
 		handleError(c, err)
 		return
 	}
-
-	cols, err := h.collections.List(ctx, uid)
-	if err != nil {
-		handleError(c, err)
-		return
-	}
-
-	views := buildLinkViews(allLinks, cols, state)
 
 	if isHTMX(c) && c.GetHeader("HX-Target") == "links-list" {
 		render(c, http.StatusOK, linkPage.List(views, true))
@@ -64,6 +56,12 @@ func (h *LinkHandler) List(c *gin.Context) {
 	}
 
 	u, err := h.user.GetUserById(ctx, uid)
+	if err != nil {
+		handleError(c, err)
+		return
+	}
+
+	cols, err := h.collections.List(ctx, uid)
 	if err != nil {
 		handleError(c, err)
 		return
@@ -181,7 +179,7 @@ func (h *LinkHandler) Create(c *gin.Context) {
 			return
 		}
 
-		allLinks, err := h.svc.List(ctx, uid)
+		views, err := h.svc.ListViews(ctx, uid, "")
 		if err != nil {
 			handleError(c, err)
 			return
@@ -191,7 +189,6 @@ func (h *LinkHandler) Create(c *gin.Context) {
 			handleError(c, err)
 			return
 		}
-		views := buildLinkViews(allLinks, cols, "")
 		render(c, http.StatusOK, linkPage.Section(linkPage.FormProps{
 			Collections: cols,
 		}, views, "", true))
@@ -235,7 +232,7 @@ func (h *LinkHandler) renderCreateError(
 			}
 		}
 
-		allLinks, err := h.svc.List(ctx, uid)
+		views, err := h.svc.ListViews(ctx, uid, "")
 		if err != nil {
 			handleError(c, err)
 			return
@@ -246,7 +243,6 @@ func (h *LinkHandler) renderCreateError(
 			return
 		}
 		form.Collections = cols
-		views := buildLinkViews(allLinks, cols, "")
 		render(c, http.StatusOK, linkPage.Section(form, views, "", true))
 		return
 	}
@@ -277,6 +273,50 @@ func (h *LinkHandler) Show(c *gin.Context) {
 	if !ok {
 		return
 	}
+	h.renderDetail(c, uid, id, linkPage.EditFormProps{})
+}
+
+func (h *LinkHandler) Update(c *gin.Context) {
+	uid, ok := currentUserID(c)
+	if !ok {
+		return
+	}
+	id, ok := parseUUIDParam(c, "id")
+	if !ok {
+		return
+	}
+
+	title := strings.TrimSpace(c.PostForm("title"))
+	rawColID := strings.TrimSpace(c.PostForm("collection_id"))
+
+	var colID *uuid.UUID
+	if rawColID != "" {
+		parsed, err := uuid.Parse(rawColID)
+		if err != nil {
+			h.renderDetail(c, uid, id, linkPage.EditFormProps{
+				Title: title, CollectionID: rawColID, Error: "Invalid collection selected.",
+			})
+			return
+		}
+		colID = &parsed
+	}
+
+	if _, err := h.svc.Update(c.Request.Context(), uid, id, title, colID); err != nil {
+		msg, handled := userFacingError(err, "You are already tracking this link.")
+		if !handled {
+			handleError(c, err)
+			return
+		}
+		h.renderDetail(c, uid, id, linkPage.EditFormProps{
+			Title: title, CollectionID: rawColID, Error: msg,
+		})
+		return
+	}
+
+	c.Redirect(http.StatusSeeOther, "/links/"+id.String())
+}
+
+func (h *LinkHandler) renderDetail(c *gin.Context, uid, id uuid.UUID, edit linkPage.EditFormProps) {
 	ctx := c.Request.Context()
 
 	u, err := h.user.GetUserById(ctx, uid)
@@ -315,6 +355,23 @@ func (h *LinkHandler) Show(c *gin.Context) {
 		}
 	}
 
+	cols, err := h.collections.List(ctx, uid)
+	if err != nil {
+		handleError(c, err)
+		return
+	}
+	if edit.Error == "" {
+		edit.Title = ""
+		if link.Title != nil {
+			edit.Title = *link.Title
+		}
+		edit.CollectionID = ""
+		if link.CollectionID != nil {
+			edit.CollectionID = link.CollectionID.String()
+		}
+	}
+	edit.Collections = cols
+
 	render(c, http.StatusOK, linkPage.DetailPage(linkPage.DetailPageProps{
 		UserName: u.Username,
 		Detail: links.Detail{
@@ -323,6 +380,7 @@ func (h *LinkHandler) Show(c *gin.Context) {
 			Checks:         checks,
 			Transitions:    transitions,
 		},
+		Edit: edit,
 	}))
 }
 
@@ -365,19 +423,11 @@ func (h *LinkHandler) Cemetery(c *gin.Context) {
 		return
 	}
 
-	allLinks, err := h.svc.List(ctx, uid)
+	deadLinks, err := h.svc.ListViews(ctx, uid, "dead")
 	if err != nil {
 		handleError(c, err)
 		return
 	}
-
-	cols, err := h.collections.List(ctx, uid)
-	if err != nil {
-		handleError(c, err)
-		return
-	}
-
-	deadLinks := buildLinkViews(allLinks, cols, "dead")
 
 	render(c, http.StatusOK, cemeteryPage.Page(cemeteryPage.PageProps{
 		UserName: u.Username,

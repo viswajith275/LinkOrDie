@@ -23,7 +23,6 @@ templ pageContent(p PageProps) {
 			<h1>Links</h1>
 			<p class="subtitle">Every link you are keeping an eye on.</p>
 		</div>
-		<a class="btn btn-primary" href="/links/new">Add link</a>
 	</header>
 	@Section(p.Form, p.Links, p.ActiveState, true)
 }
@@ -152,11 +151,11 @@ templ Form(p FormProps, useHTMX bool) {
 			<p role="alert" class="alert">{ p.Error }</p>
 		}
 		if useHTMX {
-			<form class="stack-form" method="post" action={ templ.URL(formAction(p.PostURL)) } hx-post={ formAction(p.PostURL) } hx-target={ formTarget(p.Target) } hx-swap="outerHTML">
+			<form class={ formClass(p) } method="post" action={ templ.URL(formAction(p.PostURL)) } hx-post={ formAction(p.PostURL) } hx-target={ formTarget(p.Target) } hx-swap="outerHTML">
 				@formFields(p)
 			</form>
 		} else {
-			<form class="stack-form" method="post" action="/links">
+			<form class={ formClass(p) } method="post" action="/links">
 				@formFields(p)
 			</form>
 		}
@@ -200,6 +199,13 @@ func formTarget(target string) string {
 		return target
 	}
 	return "#links-section"
+}
+
+func formClass(p FormProps) string {
+	if len(p.Collections) > 0 {
+		return "stack-form link-form--three"
+	}
+	return "stack-form"
 }
 
 templ NewPage(p NewPageProps) {
@@ -293,6 +299,30 @@ templ detailContent(p DetailPageProps) {
 			<dt>Next check</dt>
 			<dd>{ formatTimePtr(p.Detail.Link.NextCheckAt) }</dd>
 		</dl>
+	</section>
+	<section id="link-edit" class="panel">
+		<div class="panel-head">
+			<h2>Edit link</h2>
+		</div>
+		if p.Edit.Error != "" {
+			<p role="alert" class="alert">{ p.Edit.Error }</p>
+		}
+		<form class="stack-form" method="post" action={ templ.URL("/links/" + p.Detail.Link.ID.String()) }>
+			<label>
+				Title
+				<input name="title" value={ p.Edit.Title } placeholder={ p.Detail.Link.Host }/>
+			</label>
+			<label>
+				Collection
+				<select name="collection_id">
+					<option value="">No collection</option>
+					for _, col := range p.Edit.Collections {
+						<option value={ col.ID.String() } selected?={ p.Edit.CollectionID == col.ID.String() }>{ col.Name }</option>
+					}
+				</select>
+			</label>
+			<button type="submit" class="btn btn-primary">Save changes</button>
+		</form>
 	</section>
 	<section class="panel">
 		@activity.ChecksList(p.Detail.Checks, "/links/"+p.Detail.Link.ID.String()+"/checks", false)

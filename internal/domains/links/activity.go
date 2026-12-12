@@ -21,6 +21,7 @@ type Check struct {
 type Transition struct {
 	ID             int64
 	LinkID         uuid.UUID
+	LinkTitle      string
 	FromState      string
 	ToState        string
 	Outcome        *string

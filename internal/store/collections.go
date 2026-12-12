@@ -90,6 +90,37 @@ func (r *CollectionRepository) FindAllCollectionOfUser(c context.Context, userID
 	return out, rows.Err()
 }
 
+func (r *CollectionRepository) ListSummaries(c context.Context, userID uuid.UUID) ([]collections.Summary, error) {
+	rows, err := r.db.Query(c, `
+		SELECT c.id, c.user_id, c.name, c.created_at,
+		       COUNT(l.id),
+		       COUNT(l.id) FILTER (WHERE l.state = 'dead')
+		FROM collections c
+		LEFT JOIN links l ON l.collection_id = c.id
+		WHERE c.user_id = $1
+		GROUP BY c.id
+		ORDER BY c.created_at DESC
+		`, userID)
+	if err != nil {
+		return nil, translatePgError(err, "listing collection summaries")
+	}
+	defer rows.Close()
+
+	var out []collections.Summary
+	for rows.Next() {
+		var s collections.Summary
+		var linksCount, deadCount int64
+		if err := rows.Scan(&s.Collection.ID, &s.Collection.UserID, &s.Collection.Name,
+			&s.Collection.CreatedAt, &linksCount, &deadCount); err != nil {
+			return nil, err
+		}
+		s.Links = int(linksCount)
+		s.Dead = int(deadCount)
+		out = append(out, s)
+	}
+	return out, rows.Err()
+}
+
 func (r *CollectionRepository) ExistsForUser(ctx context.Context, userID, id uuid.UUID) (bool, error) {
 	var exists bool
 	err := r.db.QueryRow(ctx,

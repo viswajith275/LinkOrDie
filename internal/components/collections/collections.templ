@@ -119,13 +119,13 @@ templ DetailPage(p DetailProps) {
 templ detailContent(p DetailProps) {
 	<p class="back-link"><a href="/collections">← All collections</a></p>
 	@Header(p.Collection, p.RenameForm)
-	<header class="page-head">
-		<div>
+	<section id="links-section" class="panel">
+		<div class="panel-head">
 			<h2>Links in collection</h2>
 		</div>
-		<a class="btn btn-primary" href={ templ.URL("/links/new?collection_id=" + p.Collection.ID.String()) }>Add link</a>
-	</header>
-	@linkview.Section(p.LinkForm, p.Links, "", false)
+		@linkview.Form(p.LinkForm, true)
+		@linkview.List(p.Links, false)
+	</section>
 }
 
 templ Header(collection domain.Collection, renameForm FormProps) {
@@ -148,7 +148,7 @@ templ Header(collection domain.Collection, renameForm FormProps) {
 				Rename collection
 				<input name="name" value={ renameValue(collection.Name, renameForm.Name) } required/>
 			</label>
-			<button type="submit" class="btn">Rename</button>
+			<button type="submit" class="btn btn-primary">Rename</button>
 		</form>
 	</div>
 }

@@ -37,6 +37,14 @@ func isHTMX(c *gin.Context) bool {
 	return c.GetHeader("HX-Request") == "true"
 }
 
+func validLinkState(state string) string {
+	switch state {
+	case "alive", "flaky", "dead", "pending":
+		return state
+	}
+	return ""
+}
+
 func render(c *gin.Context, status int, comp templ.Component) {
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Status(status)
@@ -55,6 +63,8 @@ func parseUUIDParam(c *gin.Context, name string) (uuid.UUID, bool) {
 }
 
 func parseLimitQuery(c *gin.Context) int {
+	const maxLimit = 100
+
 	raw := c.Query("limit")
 	if raw == "" {
 		return 0
@@ -62,6 +72,9 @@ func parseLimitQuery(c *gin.Context) int {
 	n, err := strconv.Atoi(raw)
 	if err != nil || n <= 0 {
 		return 0
+	}
+	if n > maxLimit {
+		return maxLimit
 	}
 	return n
 }
@@ -84,36 +97,6 @@ func userFacingError(err error, conflictMsg string) (string, bool) {
 		return conflictMsg, true
 	}
 	return "", false
-}
-
-func buildCollectionSummaries(cols []collections.Collection, allLinks []links.Link) []collections.Summary {
-	type counts struct {
-		total int
-		dead  int
-	}
-	byCol := make(map[uuid.UUID]counts, len(cols))
-	for _, l := range allLinks {
-		if l.CollectionID == nil {
-			continue
-		}
-		cnt := byCol[*l.CollectionID]
-		cnt.total++
-		if l.State == "dead" {
-			cnt.dead++
-		}
-		byCol[*l.CollectionID] = cnt
-	}
-
-	summaries := make([]collections.Summary, 0, len(cols))
-	for _, col := range cols {
-		cnt := byCol[col.ID]
-		summaries = append(summaries, collections.Summary{
-			Collection: col,
-			Links:      cnt.total,
-			Dead:       cnt.dead,
-		})
-	}
-	return summaries
 }
 
 func buildLinkViews(allLinks []links.Link, cols []collections.Collection, stateFilter string) []links.View {

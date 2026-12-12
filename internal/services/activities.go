@@ -8,7 +8,10 @@ import (
 	"github.com/google/uuid"
 )
 
-const defaultActivityLimit = 25
+const (
+	defaultActivityLimit = 25
+	maxActivityLimit     = 100
+)
 
 type ActivityService struct {
 	r *store.ActivityRepository
@@ -39,6 +42,9 @@ func (s *ActivityService) ListTransitionsByLink(c context.Context, userID, linkI
 func normalizeLimit(limit int) int {
 	if limit <= 0 {
 		return defaultActivityLimit
+	}
+	if limit > maxActivityLimit {
+		return maxActivityLimit
 	}
 	return limit
 }

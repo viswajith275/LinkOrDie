@@ -165,8 +165,12 @@ a:hover {
 }
 
 @media (max-width: 640px) {
-	.app-main {
+	.app-main,
+	.site-header-inner {
 		width: calc(100% - 1.5rem);
+	}
+
+	.app-main {
 		padding-top: 24px;
 	}
 }
@@ -177,15 +181,20 @@ a:hover {
 	position: sticky;
 	top: 0;
 	z-index: 50;
+	padding: 8px 0;
+	background: rgba(9, 9, 9, 0.78);
+	backdrop-filter: blur(16px) saturate(1.1);
+	border-bottom: 1px solid var(--hairline-soft);
+}
+
+.site-header-inner {
 	display: flex;
 	align-items: center;
 	gap: 24px;
 	flex-wrap: wrap;
+	width: min(1200px, calc(100% - 3rem));
 	min-height: 56px;
-	padding: 8px clamp(16px, 4vw, 40px);
-	background: rgba(9, 9, 9, 0.78);
-	backdrop-filter: blur(16px) saturate(1.1);
-	border-bottom: 1px solid var(--hairline-soft);
+	margin: 0 auto;
 }
 
 .brand {
@@ -362,11 +371,11 @@ button:active {
 
 .page-head {
 	display: flex;
-	align-items: flex-start;
+	align-items: center;
 	justify-content: space-between;
 	gap: 24px;
 	flex-wrap: wrap;
-	margin-bottom: 32px;
+	margin-bottom: 24px;
 }
 
 .page-head h1 {
@@ -403,7 +412,7 @@ button:active {
 
 .panel {
 	margin-bottom: 20px;
-	padding: 24px;
+	padding: 20px;
 	border: 1px solid var(--hairline);
 	border-radius: var(--radius-xl);
 	background: var(--surface-1);
@@ -451,7 +460,6 @@ details[open] > summary .chevron {
 }
 
 .dashboard-page .panel {
-	padding: 20px;
 	border-radius: var(--radius-xl);
 }
 
@@ -463,11 +471,19 @@ details[open] > summary .chevron {
 	display: grid;
 	grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
 	gap: 20px;
-	align-items: start;
+	align-items: stretch;
+	margin-bottom: 20px;
 }
 
 .dashboard-col {
+	display: flex;
+	flex-direction: column;
 	min-width: 0;
+}
+
+.dashboard-col > .panel {
+	flex: 1;
+	margin-bottom: 0;
 }
 
 .dashboard-activity {
@@ -990,8 +1006,12 @@ form {
 }
 
 #link-form-wrap .stack-form {
-	grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-	align-items: end;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+}
+
+#link-form-wrap .stack-form.link-form--three {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 #link-form-wrap .stack-form button[type="submit"] {
@@ -999,14 +1019,49 @@ form {
 	justify-self: start;
 }
 
-#collection-form-wrap .stack-form {
+#collection-form-wrap .stack-form,
+.rename-form {
 	grid-template-columns: 1fr auto;
 	align-items: end;
 }
 
 .rename-form {
-	max-width: 480px;
+	max-width: 640px;
 	margin-top: 16px;
+}
+
+.rename-form button[type="submit"] {
+	white-space: nowrap;
+}
+
+#link-edit .stack-form {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	align-items: start;
+}
+
+#link-edit .stack-form button[type="submit"] {
+	grid-column: 1 / -1;
+	justify-self: start;
+}
+
+input:not([type="hidden"]),
+select {
+	height: 42px;
+}
+
+@media (max-width: 760px) {
+	#link-form-wrap .stack-form,
+	#link-form-wrap .stack-form.link-form--three,
+	#link-edit .stack-form,
+	#collection-form-wrap .stack-form,
+	.rename-form {
+		grid-template-columns: 1fr;
+	}
+
+	#collection-form-wrap .stack-form button[type="submit"],
+	.rename-form button[type="submit"] {
+		justify-self: start;
+	}
 }
 
 label {
@@ -1026,7 +1081,7 @@ textarea {
 	padding: 10px 14px;
 	border: 1px solid var(--hairline);
 	border-radius: var(--radius-md);
-	background: var(--surface-1);
+	background: var(--surface-2);
 	color: var(--ink);
 	font: inherit;
 	font-size: 14px;
@@ -1139,6 +1194,11 @@ tbody tr:last-child td {
 	border-bottom: 0;
 }
 
+th:last-child,
+td:last-child {
+	text-align: right;
+}
+
 /* Status badges — neutral pill with a colored signal dot */
 
 .badge {
@@ -1185,8 +1245,13 @@ tbody tr:last-child td {
 
 #collections-list {
 	display: grid;
-	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
 	gap: 12px;
+	margin-top: 20px;
+}
+
+#links-list {
+	margin-top: 16px;
 }
 
 #collections-list > .empty {
@@ -1866,6 +1931,10 @@ tbody tr:last-child td {
 @media (max-width: 640px) {
 	.section {
 		padding: 52px 0;
+	}
+
+	.panel {
+		padding: 16px;
 	}
 
 	.cta-band {

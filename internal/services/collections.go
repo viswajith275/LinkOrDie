@@ -32,6 +32,10 @@ func (s *CollectionService) List(c context.Context, userID uuid.UUID) ([]collect
 	return s.r.FindAllCollectionOfUser(c, userID)
 }
 
+func (s *CollectionService) ListSummaries(c context.Context, userID uuid.UUID) ([]collections.Summary, error) {
+	return s.r.ListSummaries(c, userID)
+}
+
 func (s *CollectionService) Get(c context.Context, userID, id uuid.UUID) (*collections.Collection, error) {
 	return s.r.FindCollectionByID(c, userID, id)
 }

@@ -5,6 +5,7 @@ import (
 	"link_or_die/internal/apperror"
 	"link_or_die/internal/domains/links"
 	"link_or_die/internal/store"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -55,12 +56,34 @@ func (s *LinkService) AddLink(c context.Context, userID uuid.UUID, req links.Cre
 
 }
 
-func (s *LinkService) List(c context.Context, userID uuid.UUID) ([]links.Link, error) {
-	return s.r.ListByUser(c, userID)
-}
-
 func (s *LinkService) ListByCollection(c context.Context, userID, collectionID uuid.UUID) ([]links.Link, error) {
 	return s.r.ListByCollection(c, userID, collectionID)
+}
+
+func (s *LinkService) ListViews(c context.Context, userID uuid.UUID, state string) ([]links.View, error) {
+	return s.r.ListViews(c, userID, state)
+}
+
+func (s *LinkService) ListRecentViews(c context.Context, userID uuid.UUID, limit int) ([]links.View, error) {
+	return s.r.ListRecentViews(c, userID, limit)
+}
+
+func (s *LinkService) Update(c context.Context, userID, linkID uuid.UUID, title string, collectionID *uuid.UUID) (*links.Link, error) {
+	if collectionID != nil {
+		ok, err := s.cr.ExistsForUser(c, userID, *collectionID)
+		if err != nil {
+			return nil, err
+		}
+		if !ok {
+			return nil, apperror.NewValidation("collection_id", "collection not found")
+		}
+	}
+
+	var t *string
+	if trimmed := strings.TrimSpace(title); trimmed != "" {
+		t = &trimmed
+	}
+	return s.r.Update(c, userID, linkID, t, collectionID)
 }
 
 func (s *LinkService) Get(c context.Context, userID, linkID uuid.UUID) (*links.Link, error) {

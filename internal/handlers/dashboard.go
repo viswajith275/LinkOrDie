@@ -5,10 +5,8 @@ import (
 	"link_or_die/internal/domains/dashboard"
 	"link_or_die/internal/services"
 	"net/http"
-	"sort"
 
 	"github.com/gin-gonic/gin"
-	"github.com/google/uuid"
 )
 
 type DashboardHandler struct {
@@ -55,23 +53,10 @@ func (d *DashboardHandler) Dashboard(c *gin.Context) {
 		return
 	}
 
-	cols, err := d.collections.List(ctx, uid)
+	summaries, err := d.collections.ListSummaries(ctx, uid)
 	if err != nil {
 		handleError(c, err)
 		return
-	}
-
-	allLinks, err := d.links.List(ctx, uid)
-	if err != nil {
-		handleError(c, err)
-		return
-	}
-
-	summaries := buildCollectionSummaries(cols, allLinks)
-
-	titles := make(map[uuid.UUID]string, len(allLinks))
-	for _, l := range allLinks {
-		titles[l.ID] = l.TitleOrHost()
 	}
 
 	transitions, err := d.activities.ListTransitions(ctx, uid, 6)
@@ -82,7 +67,7 @@ func (d *DashboardHandler) Dashboard(c *gin.Context) {
 
 	notifications := make([]dashboard.Notification, 0, len(transitions))
 	for _, tr := range transitions {
-		title := titles[tr.LinkID]
+		title := tr.LinkTitle
 		if title == "" {
 			title = "A link"
 		}
@@ -95,13 +80,12 @@ func (d *DashboardHandler) Dashboard(c *gin.Context) {
 		})
 	}
 
-	sort.Slice(allLinks, func(i, j int) bool {
-		return allLinks[i].CreatedAt.After(allLinks[j].CreatedAt)
-	})
-	if len(allLinks) > 10 {
-		allLinks = allLinks[:10]
+
+	recentLinks, err := d.links.ListRecentViews(ctx, uid, 5)
+	if err != nil {
+		handleError(c, err)
+		return
 	}
-	recentLinks := buildLinkViews(allLinks, cols, "")
 
 	render(c, http.StatusOK, dashboardPage.Page(dashboard.DashboardView{
 		UserName:      u.Username,

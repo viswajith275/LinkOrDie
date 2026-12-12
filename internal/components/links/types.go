@@ -32,6 +32,14 @@ type NewPageProps struct {
 type DetailPageProps struct {
 	UserName string
 	Detail   domain.Detail
+	Edit     EditFormProps
+}
+
+type EditFormProps struct {
+	Title        string
+	CollectionID string
+	Collections  []collections.Collection
+	Error        string
 }
 
 func formatTimePtr(t *time.Time) string {
