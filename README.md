@@ -117,17 +117,27 @@ The email worker uses STARTTLS. If SMTP is not configured, the API and checker w
 
 ## Development
 
-Build all project packages with:
+The local development stack runs in Docker Compose: PostgreSQL, migrations, the API, and the checker worker. Start it with:
 
 ```sh
-go build ./...
+docker compose up --build -d
 ```
 
-Run the Go test suite with:
+Follow service logs while working:
 
 ```sh
-go test ./...
+docker compose logs -f api worker
 ```
+
+After changing Go code, rebuild and restart the affected service, for example:
+
+```sh
+docker compose up --build -d api worker
+```
+
+Build all Go packages locally with `go build ./...`. Database migrations run automatically when the Compose stack starts. The email worker is optional; configure SMTP in `.env` and start it with `docker compose --profile email up --build -d`.
+
+There is no automated test workflow in the project development instructions. Validate changes by building the packages and running the relevant service in the Compose stack.
 
 Useful areas of the codebase:
 
@@ -144,4 +154,4 @@ Useful areas of the codebase:
 - Keep `DATABASE_URL`, OAuth secrets, and SMTP credentials in your deployment's secret store; do not commit them.
 - Put the API behind HTTPS. Before exposing it publicly, set the session cookie's `Secure` option in `cmd/api/main.go` to `true`; it is currently configured for local development.
 - Apply migrations before deploying new application versions and back up PostgreSQL data regularly.
-- There are no Docker or deployment manifests in this repository; production process management and TLS termination are deployment-specific.
+- Docker Compose is provided for local development. Production process management, network exposure, and TLS termination remain deployment-specific.
