@@ -24,7 +24,6 @@ func run() error {
 	defer db.Close()
 
 	repo := store.CreateLinkRepo(db)
-
 	w := worker.NewWorker(db, repo, checker.NewChecker(cfg), cfg, slog.Default())
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)

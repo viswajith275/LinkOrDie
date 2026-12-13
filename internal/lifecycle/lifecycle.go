@@ -96,6 +96,6 @@ func NextDelay(state links.State, outcome links.Outcome, cfg *config.Config) tim
 		base = cfg.BlockedDelay
 	}
 
-	jitter := 0.9 + rand.Float64() * 0.2
+	jitter := 0.9 + rand.Float64()*0.2
 	return time.Duration(float64(base) * jitter)
 }

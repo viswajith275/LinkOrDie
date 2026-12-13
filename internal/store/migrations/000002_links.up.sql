@@ -75,3 +75,4 @@ CREATE TABLE transitions (
 );
 CREATE INDEX transitions_link_idx ON transitions (link_id, occurred_at DESC);
 CREATE INDEX transitions_unacked_idx ON transitions (occurred_at DESC) WHERE to_state = 'alive' AND acknowledged_at IS NULL;
+CREATE INDEX transitions_pending_ack_idx ON transitions (occurred_at, id) WHERE acknowledged_at IS NULL;

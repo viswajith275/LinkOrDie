@@ -25,6 +25,11 @@ type Config struct {
 	FlakyDelay   time.Duration
 	DeadDelay    time.Duration
 	BlockedDelay time.Duration
+	SMTPHost     string
+	SMTPPort     string
+	SMTPUsername string
+	SMTPPassword string
+	SMTPFrom     string
 }
 
 func LoadConfig() *Config {
@@ -47,6 +52,11 @@ func LoadConfig() *Config {
 		FlakyDelay:   getEnvDuration("FLAKEY_DELAY", 4*time.Hour),
 		DeadDelay:    getEnvDuration("DEAD_DELAY", 7*24*time.Hour),
 		BlockedDelay: getEnvDuration("BLOCKED_DELAY", 30*time.Minute),
+		SMTPHost:     os.Getenv("SMTP_HOST"),
+		SMTPPort:     getEnv("SMTP_PORT", "587"),
+		SMTPUsername: os.Getenv("SMTP_USERNAME"),
+		SMTPPassword: os.Getenv("SMTP_PASSWORD"),
+		SMTPFrom:     os.Getenv("SMTP_FROM"),
 	}
 }
 
