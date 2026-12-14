@@ -30,6 +30,8 @@ type Config struct {
 	SMTPUsername string
 	SMTPPassword string
 	SMTPFrom     string
+	AppEnv       string
+	CSRFSecret   string
 }
 
 func LoadConfig() *Config {
@@ -57,6 +59,8 @@ func LoadConfig() *Config {
 		SMTPUsername: os.Getenv("SMTP_USERNAME"),
 		SMTPPassword: os.Getenv("SMTP_PASSWORD"),
 		SMTPFrom:     os.Getenv("SMTP_FROM"),
+		AppEnv:       getEnv("APP_ENV", "debug"),
+		CSRFSecret:   os.Getenv("CSRF_SECRET"),
 	}
 }
 

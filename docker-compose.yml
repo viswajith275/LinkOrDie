@@ -30,11 +30,13 @@ services:
     environment: &app_environment
       DATABASE_URL: postgres://${POSTGRES_USER:-linkordie}:${POSTGRES_PASSWORD:-linkordie-local}@db:5432/${POSTGRES_DB:-linkordie}?sslmode=disable
       PORT: 8080
+      APP_ENV: ${APP_ENV:-debug}
+      CSRF_SECRET: ${CSRF_SECRET:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URL: ${GOOGLE_REDIRECT_URL:-http://localhost:8080/auth/google/callback}
     ports:
-      - "${PORT:-8080}:8080"
+      - "127.0.0.1:${PORT:-8080}:8080"
     depends_on:
       migrate:
         condition: service_completed_successfully

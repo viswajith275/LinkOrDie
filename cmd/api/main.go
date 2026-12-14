@@ -25,6 +25,9 @@ import (
 func main() {
 
 	cfg := config.LoadConfig()
+	if cfg.AppEnv != "debug" && cfg.AppEnv != "prod" {
+		panic("APP_ENV must be either debug or prod")
+	}
 
 	oauthCfg := config.LoadGoogleOAuthConfig()
 
@@ -44,7 +47,8 @@ func main() {
 	sessionManager := scs.New()
 	sessionManager.Store = pgxstore.New(db) // Background goroutine automatically cleans expired sessions
 	sessionManager.Lifetime = 24 * time.Hour
-	sessionManager.Cookie.Secure = false // Set to true in prod
+	sessionManager.Cookie.Secure = cfg.AppEnv == "prod" // Set to true in prod
+	sessionManager.Cookie.SameSite = http.SameSiteLaxMode
 
 	adapter := scs_gin_adapter.New(sessionManager)
 
@@ -69,6 +73,7 @@ func main() {
 
 	r := gin.Default()
 	r.Use(adapter.LoadAndSave)
+	r.Use(middleware.CSRF(cfg.CSRFSecret, cfg.AppEnv == "prod"))
 	r.Static("/static", "./static")
 
 	r.GET("/", authHandler.Landing)
@@ -116,8 +121,12 @@ func main() {
 	defer stop()
 
 	srv := &http.Server{
-		Addr:    ":" + cfg.Port,
-		Handler: r,
+		Addr:              ":" + cfg.Port,
+		Handler:           r,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
 	}
 
 	serverErr := make(chan error, 1)

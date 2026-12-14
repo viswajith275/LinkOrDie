@@ -88,6 +88,8 @@ For Compose, set these in `.env`; Compose supplies the internal PostgreSQL URL a
 |---|---:|---|---|
 | `DATABASE_URL` | `postgres://localhost:5432/mydb` | API and workers | PostgreSQL connection URL. |
 | `PORT` | `8080` | API | HTTP listen port. |
+| `APP_ENV` | `debug` | API | Set to `prod` behind HTTPS to enable secure session and CSRF cookies; `debug` is for local HTTP development. |
+| `CSRF_SECRET` | Debug-only built-in key | API | Secret used to sign CSRF tokens. Set a unique value of at least 32 characters in `prod`. |
 | `GOOGLE_CLIENT_ID` | unset | API | Google OAuth client ID. |
 | `GOOGLE_CLIENT_SECRET` | unset | API | Google OAuth client secret. |
 | `GOOGLE_REDIRECT_URL` | unset | API | OAuth callback URL; must match the provider configuration. |
@@ -152,6 +154,6 @@ Useful areas of the codebase:
 
 - Run the API, checker worker, and (if enabled) email worker under a process supervisor so they restart after failures.
 - Keep `DATABASE_URL`, OAuth secrets, and SMTP credentials in your deployment's secret store; do not commit them.
-- Put the API behind HTTPS. Before exposing it publicly, set the session cookie's `Secure` option in `cmd/api/main.go` to `true`; it is currently configured for local development.
+- Put the API behind HTTPS and set `APP_ENV=prod` with a unique `CSRF_SECRET` of at least 32 characters. Production mode enables secure, SameSite=Lax session and CSRF cookies.
 - Apply migrations before deploying new application versions and back up PostgreSQL data regularly.
 - Docker Compose is provided for local development. Production process management, network exposure, and TLS termination remain deployment-specific.
