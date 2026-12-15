@@ -9,11 +9,7 @@ templ Page(t Timings) {
 templ content(t Timings) {
 	<header class="landing-header">
 		<a class="brand" href="/">
-			<svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 6"/>
-				<path d="M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18"/>
-			</svg>
-			LinkOrDie
+			<img class="brand-logo" src="/static/logo.svg" alt="LinkOrDie" width="154" height="32"/>
 		</a>
 		<div class="landing-actions">
 			<a class="btn btn-ghost" href="https://github.com/viswajith275/LinkOrDie" target="_blank" rel="noopener">GitHub</a>
@@ -316,9 +312,10 @@ templ content(t Timings) {
 	</section>
 
 	<footer class="site-footer">
-		<span class="footer-brand">LinkOrDie</span>
+		<a class="footer-brand" href="/"><img class="footer-logo" src="/static/logo.svg" alt="LinkOrDie" width="116" height="24"/></a>
 		<span class="footer-note">Built for links that need to stay up.</span>
 		<div class="footer-links">
+			<a href="/privacy">Privacy</a>
 			<a href="https://github.com/viswajith275/LinkOrDie" target="_blank" rel="noopener">GitHub</a>
 			<a href="/login">Sign in</a>
 			<a href="/register">Create an account</a>

@@ -4,11 +4,7 @@ templ Navbar(p Props) {
 	<header class="site-header">
 		<div class="site-header-inner">
 			<a class="brand" href="/dashboard">
-				<svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M10 13a5 5 0 0 0 7.07 0l1.41-1.41a5 5 0 0 0-7.07-7.07L10 6"/>
-					<path d="M14 11a5 5 0 0 0-7.07 0L5.52 12.4a5 5 0 0 0 7.07 7.07L14 18"/>
-				</svg>
-				LinkOrDie
+				<img class="brand-logo" src="/static/logo.svg" alt="LinkOrDie" width="154" height="32"/>
 			</a>
 			<nav class="nav-links" aria-label="Main">
 				<a class={ navClass(p.Active, "dashboard") } href="/dashboard">Dashboard</a>

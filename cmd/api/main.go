@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"errors"
+	"link_or_die/internal/components/privacy"
 	"link_or_die/internal/config"
 	"link_or_die/internal/handlers"
 	"link_or_die/internal/middleware"
@@ -77,6 +78,11 @@ func main() {
 	r.Static("/static", "./static")
 
 	r.GET("/", authHandler.Landing)
+	r.GET("/privacy", func(c *gin.Context) {
+		if err := privacy.Page().Render(c.Request.Context(), c.Writer); err != nil {
+			_ = c.Error(err)
+		}
+	})
 	r.GET("/health", authHandler.HealthHandler)
 	r.GET("/login", authHandler.Login)
 	r.POST("/login", authHandler.LoginWithPassword)

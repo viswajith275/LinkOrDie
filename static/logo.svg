@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="308" height="64" viewBox="0 0 308 64" fill="none" role="img" aria-labelledby="title">
+  <title id="title">LinkOrDie</title>
+  <g transform="translate(2 2)">
+    <rect x="1" y="1" width="60" height="60" rx="19" fill="#141414" stroke="#262626" stroke-width="2"/>
+    <path d="M27 35.5 22.8 39.7a8 8 0 0 1-11.3-11.3l8.5-8.5a8 8 0 0 1 11.3 0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="m35 28.5 4.2-4.2a8 8 0 0 1 11.3 11.3L42 44.1a8 8 0 0 1-11.3 0" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <path d="m23 39 18-18" stroke="#0099ff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="48" cy="48" r="3.5" fill="#4ade80"/>
+  </g>
+  <text x="76" y="43" fill="#fff" font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="29" font-weight="600" letter-spacing="-1.1">LinkOrDie</text>
+</svg>
