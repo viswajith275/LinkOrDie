@@ -3,19 +3,24 @@ package main
 import (
 	"context"
 	"errors"
+	"log/slog"
+	"net/http"
+	"os"
+	"os/signal"
+	"sync"
+	"syscall"
+	"time"
+
+	"link_or_die/internal/checker"
 	"link_or_die/internal/components/privacy"
 	"link_or_die/internal/config"
+	"link_or_die/internal/email"
 	"link_or_die/internal/handlers"
 	"link_or_die/internal/middleware"
 	"link_or_die/internal/oauth"
 	"link_or_die/internal/services"
 	"link_or_die/internal/store"
-	"log/slog"
-	"net/http"
-	"os"
-	"os/signal"
-	"syscall"
-	"time"
+	"link_or_die/internal/worker"
 
 	"github.com/39george/scs_gin_adapter"
 	"github.com/alexedwards/scs/pgxstore"
@@ -58,6 +63,36 @@ func main() {
 	linkRepo := store.CreateLinkRepo(db)
 	dashboardRepo := store.CreateDashboardRepo(db)
 	activityRepo := store.CreateActivityRepo(db)
+
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+
+	linkWorker := worker.NewWorker(db, linkRepo, checker.NewChecker(cfg), cfg, slog.Default())
+	var background sync.WaitGroup
+	background.Add(1)
+	go func() {
+		defer background.Done()
+		slog.Info("link checker started", "interval", cfg.Interval)
+		if err := linkWorker.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+			slog.Error("link checker stopped", "err", err)
+		}
+	}()
+
+	mailer, err := email.NewSMTP(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword, cfg.SMTPFrom)
+	if err != nil {
+		slog.Error("email worker disabled by SMTP configuration", "err", err)
+	} else if mailer == nil {
+		slog.Info("email worker disabled", "reason", "SMTP_HOST is not configured")
+	} else {
+		emailWorker := worker.NewEmailWorker(db, activityRepo, mailer, cfg, slog.Default())
+		background.Add(1)
+		go func() {
+			defer background.Done()
+			if err := emailWorker.Run(ctx); err != nil && !errors.Is(err, context.Canceled) {
+				slog.Error("email worker stopped", "err", err)
+			}
+		}()
+	}
 
 	authService := services.CreateAuthService(userRepo)
 	userService := services.CreateUserService(userRepo)
@@ -123,9 +158,6 @@ func main() {
 		authed.GET("/activity/transitions", activityHandler.Transitions)
 	}
 
-	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	defer stop()
-
 	srv := &http.Server{
 		Addr:              ":" + cfg.Port,
 		Handler:           r,
@@ -158,4 +190,6 @@ func main() {
 	if err := srv.Shutdown(shutdownCtx); err != nil {
 		slog.Error("http server shutdown", "err", err)
 	}
+	stop()
+	background.Wait()
 }
