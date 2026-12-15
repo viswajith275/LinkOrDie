@@ -58,12 +58,12 @@ templ pageContent(view domain.DashboardView) {
 		<div class="dashboard-activity">
 			<section class="panel">
 				<div hx-get="/activity/checks?limit=10" hx-trigger="load" hx-swap="innerHTML">
-					<p class="loading">Loading recent checks…</p>
+					<p class="loading"><span class="loading-spinner" aria-hidden="true"></span>Loading recent checks…</p>
 				</div>
 			</section>
 			<section class="panel">
 				<div hx-get="/activity/transitions?limit=10" hx-trigger="load" hx-swap="innerHTML">
-					<p class="loading">Loading recent transitions…</p>
+					<p class="loading"><span class="loading-spinner" aria-hidden="true"></span>Loading recent transitions…</p>
 				</div>
 			</section>
 		</div>
@@ -112,7 +112,7 @@ templ Stats(stats domain.Stats) {
 	<section id="dashboard-stats" class="panel overview">
 		<div class="panel-head">
 			<h2>Status</h2>
-			<button type="button" class="btn btn-ghost btn-sm" hx-get="/dashboard/stats" hx-target="#dashboard-stats" hx-swap="outerHTML">Refresh</button>
+			<button type="button" class="btn btn-ghost btn-sm" hx-get="/dashboard/stats" hx-target="#dashboard-stats" hx-swap="outerHTML"><span class="loading-spinner" aria-hidden="true"></span><span>Refresh</span></button>
 		</div>
 
 		<div class="overview-grid">

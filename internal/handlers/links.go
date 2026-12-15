@@ -9,6 +9,7 @@ import (
 	"link_or_die/internal/domains/links"
 	"link_or_die/internal/services"
 	"net/http"
+	"strconv"
 	"strings"
 
 	"github.com/gin-gonic/gin"
@@ -43,15 +44,28 @@ func (h *LinkHandler) List(c *gin.Context) {
 	}
 	ctx := c.Request.Context()
 	state := validLinkState(strings.TrimSpace(c.Query("state")))
+	offset, _ := strconv.Atoi(c.Query("offset"))
+	if offset < 0 {
+		offset = 0
+	}
+	const pageSize = 40
 
-	views, err := h.svc.ListViews(ctx, uid, state)
+	views, err := h.svc.ListViewsPage(ctx, uid, state, pageSize+1, offset)
 	if err != nil {
 		handleError(c, err)
 		return
 	}
+	hasMore := len(views) > pageSize
+	if hasMore {
+		views = views[:pageSize]
+	}
 
+	if isHTMX(c) && offset > 0 {
+		render(c, http.StatusOK, linkPage.Rows(views, true, state, offset, hasMore))
+		return
+	}
 	if isHTMX(c) && c.GetHeader("HX-Target") == "links-list" {
-		render(c, http.StatusOK, linkPage.List(views, true))
+		render(c, http.StatusOK, linkPage.PagedList(views, true, state, offset, hasMore))
 		return
 	}
 
@@ -71,6 +85,8 @@ func (h *LinkHandler) List(c *gin.Context) {
 		UserName:    u.Username,
 		Links:       views,
 		ActiveState: state,
+		HasMore:     hasMore,
+		Offset:      offset,
 		Form: linkPage.FormProps{
 			Collections: cols,
 		},

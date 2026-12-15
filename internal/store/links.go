@@ -37,14 +37,18 @@ func (r *LinkRepository) Create(ctx context.Context, l *links.Link) (*links.Link
 }
 
 func (r *LinkRepository) ListViews(ctx context.Context, userID uuid.UUID, state string) ([]links.View, error) {
-	return r.listViews(ctx, userID, state, 0)
+	return r.listViews(ctx, userID, state, 0, 0)
+}
+
+func (r *LinkRepository) ListViewsPage(ctx context.Context, userID uuid.UUID, state string, limit, offset int) ([]links.View, error) {
+	return r.listViews(ctx, userID, state, limit, offset)
 }
 
 func (r *LinkRepository) ListRecentViews(ctx context.Context, userID uuid.UUID, limit int) ([]links.View, error) {
-	return r.listViews(ctx, userID, "", limit)
+	return r.listViews(ctx, userID, "", limit, 0)
 }
 
-func (r *LinkRepository) listViews(ctx context.Context, userID uuid.UUID, state string, limit int) ([]links.View, error) {
+func (r *LinkRepository) listViews(ctx context.Context, userID uuid.UUID, state string, limit, offset int) ([]links.View, error) {
 	query := `
 		SELECT l.id, l.user_id, l.collection_id, l.url, l.normalized_url, l.url_hash, l.host, l.title,
 		       l.state, l.last_outcome, l.last_status_code, l.last_error, l.cause_of_death,
@@ -64,6 +68,8 @@ func (r *LinkRepository) listViews(ctx context.Context, userID uuid.UUID, state 
 	if limit > 0 {
 		query += fmt.Sprintf(" LIMIT $%d", len(args)+1)
 		args = append(args, limit)
+		query += fmt.Sprintf(" OFFSET $%d", len(args)+1)
+		args = append(args, offset)
 	}
 
 	rows, err := r.db.Query(ctx, query, args...)

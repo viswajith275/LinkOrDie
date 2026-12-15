@@ -10,7 +10,7 @@ templ ChecksList(checks []domain.Check, refreshURL string, showLink bool) {
 		<div class="panel-head">
 			<h3>Recent checks</h3>
 			if refreshURL != "" {
-				<button type="button" class="btn btn-ghost btn-sm" hx-get={ refreshURL } hx-target="#checks-list" hx-swap="outerHTML">Refresh checks</button>
+				<button type="button" class="btn btn-ghost btn-sm" hx-get={ refreshURL } hx-target="#checks-list" hx-swap="outerHTML"><span class="loading-spinner" aria-hidden="true"></span><span>Refresh checks</span></button>
 			}
 		</div>
 		if len(checks) == 0 {
@@ -72,7 +72,7 @@ templ TransitionsList(transitions []domain.Transition, refreshURL string, showLi
 		<div class="panel-head">
 			<h3>State transitions</h3>
 			if refreshURL != "" {
-				<button type="button" class="btn btn-ghost btn-sm" hx-get={ refreshURL } hx-target="#transitions-list" hx-swap="outerHTML">Refresh transitions</button>
+				<button type="button" class="btn btn-ghost btn-sm" hx-get={ refreshURL } hx-target="#transitions-list" hx-swap="outerHTML"><span class="loading-spinner" aria-hidden="true"></span><span>Refresh transitions</span></button>
 			}
 		</div>
 		if len(transitions) == 0 {

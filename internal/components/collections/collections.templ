@@ -4,6 +4,7 @@ import (
 	"link_or_die/internal/components/layout"
 	linkview "link_or_die/internal/components/links"
 	domain "link_or_die/internal/domains/collections"
+	"strconv"
 )
 
 templ Page(p PageProps) {
@@ -24,13 +25,33 @@ templ pageContent(p PageProps) {
 		</div>
 		<a class="btn btn-primary" href="/collections/new">New collection</a>
 	</header>
-	@Section(p)
+	@PagedSection(p)
 }
 
 templ Section(p PageProps) {
 	<section id="collections-section" class="panel">
 		@Form(p.Form, true)
 		@List(p.Collections)
+	</section>
+}
+
+templ PagedSection(p PageProps) {
+	<section id="collections-section" class="panel">
+		@Form(p.Form, true)
+		<div id="collections-list">
+			if len(p.Collections) == 0 {
+				<p class="empty">No collections yet. Group related links together.</p>
+			} else {
+				for _, summary := range p.Collections {
+					@Card(summary)
+				}
+			}
+			if p.HasMore {
+				@LoadMore(p.Offset + len(p.Collections))
+			} else if len(p.Collections) > 0 {
+				@EndOfList()
+			}
+		</div>
 	</section>
 }
 
@@ -83,6 +104,25 @@ templ Card(summary domain.Summary) {
 			}
 		</p>
 	</article>
+}
+
+templ LoadMore(offset int) {
+	<div hx-get={ "/collections?offset=" + strconv.Itoa(offset) } hx-trigger="revealed" hx-target="this" hx-swap="outerHTML" class="list-loading"><span class="loading-spinner" aria-hidden="true"></span>Loading more collections…</div>
+}
+
+templ EndOfList() {
+	<p class="list-end">You’ve reached the end of your collections.</p>
+}
+
+templ CollectionRows(items []domain.Summary, offset int, hasMore bool) {
+	for _, summary := range items {
+		@Card(summary)
+	}
+	if hasMore {
+		@LoadMore(offset + len(items))
+	} else {
+		@EndOfList()
+	}
 }
 
 templ NewPage(p NewPageProps) {

@@ -121,7 +121,7 @@ func pageContent(view domain.DashboardView) templ.Component {
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</section><div class=\"dashboard-activity\"><section class=\"panel\"><div hx-get=\"/activity/checks?limit=10\" hx-trigger=\"load\" hx-swap=\"innerHTML\"><p class=\"loading\">Loading recent checks…</p></div></section><section class=\"panel\"><div hx-get=\"/activity/transitions?limit=10\" hx-trigger=\"load\" hx-swap=\"innerHTML\"><p class=\"loading\">Loading recent transitions…</p></div></section></div></div>")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 7, "</section><div class=\"dashboard-activity\"><section class=\"panel\"><div hx-get=\"/activity/checks?limit=10\" hx-trigger=\"load\" hx-swap=\"innerHTML\"><p class=\"loading\"><span class=\"loading-spinner\" aria-hidden=\"true\"></span>Loading recent checks…</p></div></section><section class=\"panel\"><div hx-get=\"/activity/transitions?limit=10\" hx-trigger=\"load\" hx-swap=\"innerHTML\"><p class=\"loading\"><span class=\"loading-spinner\" aria-hidden=\"true\"></span>Loading recent transitions…</p></div></section></div></div>")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}
@@ -442,7 +442,7 @@ func Stats(stats domain.Stats) templ.Component {
 		}
 		ctx = templ.InitializeContext(ctx)
 		ctx = templ.ClearChildren(ctx)
-		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<section id=\"dashboard-stats\" class=\"panel overview\"><div class=\"panel-head\"><h2>Status</h2><button type=\"button\" class=\"btn btn-ghost btn-sm\" hx-get=\"/dashboard/stats\" hx-target=\"#dashboard-stats\" hx-swap=\"outerHTML\">Refresh</button></div><div class=\"overview-grid\"><div class=\"chart-card\"><div class=\"donut-wrap\"><div class=\"donut\" style=\"")
+		templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "<section id=\"dashboard-stats\" class=\"panel overview\"><div class=\"panel-head\"><h2>Status</h2><button type=\"button\" class=\"btn btn-ghost btn-sm\" hx-get=\"/dashboard/stats\" hx-target=\"#dashboard-stats\" hx-swap=\"outerHTML\"><span class=\"loading-spinner\" aria-hidden=\"true\"></span><span>Refresh</span></button></div><div class=\"overview-grid\"><div class=\"chart-card\"><div class=\"donut-wrap\"><div class=\"donut\" style=\"")
 		if templ_7745c5c3_Err != nil {
 			return templ_7745c5c3_Err
 		}

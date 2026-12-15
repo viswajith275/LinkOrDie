@@ -11,6 +11,8 @@ import (
 type PageProps struct {
 	UserName    string
 	Collections []domain.Summary
+	HasMore     bool
+	Offset      int
 	Form        FormProps
 }
 

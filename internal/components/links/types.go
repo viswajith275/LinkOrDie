@@ -21,6 +21,8 @@ type PageProps struct {
 	UserName    string
 	Links       []domain.View
 	ActiveState string
+	HasMore     bool
+	Offset      int
 	Form        FormProps
 }
 

@@ -91,6 +91,14 @@ func (r *CollectionRepository) FindAllCollectionOfUser(c context.Context, userID
 }
 
 func (r *CollectionRepository) ListSummaries(c context.Context, userID uuid.UUID) ([]collections.Summary, error) {
+	return r.listSummaries(c, userID, 0, 0)
+}
+
+func (r *CollectionRepository) ListSummariesPage(c context.Context, userID uuid.UUID, limit, offset int) ([]collections.Summary, error) {
+	return r.listSummaries(c, userID, limit, offset)
+}
+
+func (r *CollectionRepository) listSummaries(c context.Context, userID uuid.UUID, limit, offset int) ([]collections.Summary, error) {
 	rows, err := r.db.Query(c, `
 		SELECT c.id, c.user_id, c.name, c.created_at,
 		       COUNT(l.id),
@@ -100,7 +108,8 @@ func (r *CollectionRepository) ListSummaries(c context.Context, userID uuid.UUID
 		WHERE c.user_id = $1
 		GROUP BY c.id
 		ORDER BY c.created_at DESC
-		`, userID)
+		LIMIT NULLIF($2, 0) OFFSET $3
+		`, userID, limit, offset)
 	if err != nil {
 		return nil, translatePgError(err, "listing collection summaries")
 	}

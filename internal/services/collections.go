@@ -36,6 +36,10 @@ func (s *CollectionService) ListSummaries(c context.Context, userID uuid.UUID) (
 	return s.r.ListSummaries(c, userID)
 }
 
+func (s *CollectionService) ListSummariesPage(c context.Context, userID uuid.UUID, limit, offset int) ([]collections.Summary, error) {
+	return s.r.ListSummariesPage(c, userID, limit, offset)
+}
+
 func (s *CollectionService) Get(c context.Context, userID, id uuid.UUID) (*collections.Collection, error) {
 	return s.r.FindCollectionByID(c, userID, id)
 }

@@ -64,6 +64,10 @@ func (s *LinkService) ListViews(c context.Context, userID uuid.UUID, state strin
 	return s.r.ListViews(c, userID, state)
 }
 
+func (s *LinkService) ListViewsPage(c context.Context, userID uuid.UUID, state string, limit, offset int) ([]links.View, error) {
+	return s.r.ListViewsPage(c, userID, state, limit, offset)
+}
+
 func (s *LinkService) ListRecentViews(c context.Context, userID uuid.UUID, limit int) ([]links.View, error) {
 	return s.r.ListRecentViews(c, userID, limit)
 }

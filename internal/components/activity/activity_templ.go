@@ -49,7 +49,7 @@ func ChecksList(checks []domain.Check, refreshURL string, showLink bool) templ.C
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" hx-target=\"#checks-list\" hx-swap=\"outerHTML\">Refresh checks</button>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 3, "\" hx-target=\"#checks-list\" hx-swap=\"outerHTML\"><span class=\"loading-spinner\" aria-hidden=\"true\"></span><span>Refresh checks</span></button>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
@@ -328,7 +328,7 @@ func TransitionsList(transitions []domain.Transition, refreshURL string, showLin
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}
-			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "\" hx-target=\"#transitions-list\" hx-swap=\"outerHTML\">Refresh transitions</button>")
+			templ_7745c5c3_Err = templruntime.WriteString(templ_7745c5c3_Buffer, 32, "\" hx-target=\"#transitions-list\" hx-swap=\"outerHTML\"><span class=\"loading-spinner\" aria-hidden=\"true\"></span><span>Refresh transitions</span></button>")
 			if templ_7745c5c3_Err != nil {
 				return templ_7745c5c3_Err
 			}

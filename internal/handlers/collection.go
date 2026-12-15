@@ -6,6 +6,7 @@ import (
 	"link_or_die/internal/domains/collections"
 	"link_or_die/internal/services"
 	"net/http"
+	"strconv"
 
 	"github.com/gin-gonic/gin"
 	"github.com/google/uuid"
@@ -42,15 +43,30 @@ func (h *CollectionHandler) List(c *gin.Context) {
 		return
 	}
 
-	summaries, err := h.loadSummaries(c, uid)
+	offset, _ := strconv.Atoi(c.Query("offset"))
+	if offset < 0 {
+		offset = 0
+	}
+	const pageSize = 40
+	summaries, err := h.svc.ListSummariesPage(ctx, uid, pageSize+1, offset)
 	if err != nil {
 		handleError(c, err)
+		return
+	}
+	hasMore := len(summaries) > pageSize
+	if hasMore {
+		summaries = summaries[:pageSize]
+	}
+	if isHTMX(c) && offset > 0 {
+		render(c, http.StatusOK, collectionPage.CollectionRows(summaries, offset, hasMore))
 		return
 	}
 
 	render(c, http.StatusOK, collectionPage.Page(collectionPage.PageProps{
 		UserName:    u.Username,
 		Collections: summaries,
+		HasMore:     hasMore,
+		Offset:      offset,
 	}))
 }
 

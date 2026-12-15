@@ -24,7 +24,72 @@ templ pageContent(p PageProps) {
 			<p class="subtitle">Every link you are keeping an eye on.</p>
 		</div>
 	</header>
-	@Section(p.Form, p.Links, p.ActiveState, true)
+	@PagedSection(p.Form, p.Links, p.ActiveState, true, p.Offset, p.HasMore)
+}
+
+templ PagedSection(form FormProps, items []domain.View, activeState string, showCollection bool, offset int, hasMore bool) {
+	<div id="links-section" class="panel">
+		@Form(form, true)
+		<nav class="filter-nav" aria-label="Filter links by state">
+			<a class={ filterClass(activeState, "") } href="/links" hx-get="/links" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">All</a>
+			<a class={ filterClass(activeState, "alive") } href="/links?state=alive" hx-get="/links?state=alive" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Alive</a>
+			<a class={ filterClass(activeState, "flaky") } href="/links?state=flaky" hx-get="/links?state=flaky" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Flaky</a>
+			<a class={ filterClass(activeState, "dead") } href="/links?state=dead" hx-get="/links?state=dead" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Dead</a>
+			<a class={ filterClass(activeState, "pending") } href="/links?state=pending" hx-get="/links?state=pending" hx-target="#links-list" hx-swap="outerHTML" hx-push-url="true">Pending</a>
+		</nav>
+		@PagedList(items, showCollection, activeState, offset, hasMore)
+	</div>
+}
+
+templ PagedList(items []domain.View, showCollection bool, state string, offset int, hasMore bool) {
+	<div id="links-list">
+		if len(items) == 0 {
+			<p class="empty">No links yet. Add one to start monitoring.</p>
+		} else {
+			<div class="table-scroll"><table>
+				<thead>
+					<tr>
+						<th>Link</th><th>URL</th><th>State</th>
+						if showCollection {
+							<th>Collection</th>
+						}
+						<th>Last checked</th><th>Failures</th><th>Actions</th>
+					</tr>
+				</thead>
+				<tbody>
+					for _, item := range items {
+						@Row(item, showCollection)
+					}
+					if hasMore {
+						@LoadMore(state, offset+len(items), showCollection)
+					} else {
+						@EndOfList(showCollection)
+					}
+				</tbody>
+			</table></div>
+		}
+	</div>
+}
+
+templ Rows(items []domain.View, showCollection bool, state string, offset int, hasMore bool) {
+	for _, item := range items {
+		@Row(item, showCollection)
+	}
+	if hasMore {
+		@LoadMore(state, offset+len(items), showCollection)
+	} else {
+		@EndOfList(showCollection)
+	}
+}
+
+templ LoadMore(state string, offset int, showCollection bool) {
+	<tr hx-get={ pageURL(state, offset) } hx-trigger="revealed" hx-target="this" hx-swap="outerHTML">
+		<td colspan={ strconv.Itoa(tableColumns(showCollection)) }><span class="list-loading"><span class="loading-spinner" aria-hidden="true"></span>Loading more links…</span></td>
+	</tr>
+}
+
+templ EndOfList(showCollection bool) {
+	<tr class="list-end-row"><td colspan={ strconv.Itoa(tableColumns(showCollection)) }><span class="list-end">You’ve reached the end of your links.</span></td></tr>
 }
 
 templ Section(form FormProps, items []domain.View, activeState string, showCollection bool) {
@@ -206,6 +271,17 @@ func formClass(p FormProps) string {
 		return "stack-form link-form--three"
 	}
 	return "stack-form"
+}
+
+func pageURL(state string, offset int) string {
+	url := "/links?offset=" + strconv.Itoa(offset)
+	if state != "" { url += "&state=" + state }
+	return url
+}
+
+func tableColumns(showCollection bool) int {
+	if showCollection { return 7 }
+	return 6
 }
 
 templ NewPage(p NewPageProps) {
