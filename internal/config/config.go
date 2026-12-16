@@ -25,6 +25,8 @@ type Config struct {
 	FlakyDelay   time.Duration
 	DeadDelay    time.Duration
 	BlockedDelay time.Duration
+	ResendAPIKey string
+	ResendFrom   string
 	SMTPHost     string
 	SMTPPort     string
 	SMTPUsername string
@@ -54,6 +56,8 @@ func LoadConfig() *Config {
 		FlakyDelay:   getEnvDuration("FLAKEY_DELAY", 4*time.Hour),
 		DeadDelay:    getEnvDuration("DEAD_DELAY", 7*24*time.Hour),
 		BlockedDelay: getEnvDuration("BLOCKED_DELAY", 30*time.Minute),
+		ResendAPIKey: os.Getenv("RESEND_API_KEY"),
+		ResendFrom:   os.Getenv("RESEND_FROM"),
 		SMTPHost:     os.Getenv("SMTP_HOST"),
 		SMTPPort:     getEnv("SMTP_PORT", "587"),
 		SMTPUsername: os.Getenv("SMTP_USERNAME"),

@@ -20,7 +20,7 @@ LinkOrDie continuously checks links and models their health as a lifecycle. It d
 - **Collections:** organize monitored links by project or another grouping.
 - **Cemetery:** keep dead links and their cause of death available for review.
 - **Dashboard:** view current link health, recent activity, and summary statistics.
-- **Email alerts:** an optional background worker in the API process sends a styled email for notable state changes. It uses the existing `transitions.acknowledged_at` field to track processing.
+- **Email alerts:** an optional background worker in the API process sends a styled email for notable state changes through Resend's HTTPS API or SMTP. It uses the existing `transitions.acknowledged_at` field to track processing.
 - **Authentication:** password-based accounts and Google OAuth.
 
 ## Link lifecycle
@@ -67,7 +67,7 @@ The web app uses Gin, server-rendered `templ` components, PostgreSQL, and `pgx`.
 
    Compose waits for PostgreSQL, applies migrations, then starts the application services. Open `http://localhost:8080` (or the port set by `PORT`).
 
-   To enable email alerts, set `SMTP_HOST` and `SMTP_FROM` in `.env`, plus SMTP credentials if required, then recreate the API with `docker compose up --build -d api`.
+   To enable email alerts, set `RESEND_API_KEY` and `RESEND_FROM` in `.env`, then recreate the API with `docker compose up --build -d api`. The sender address must belong to a verified sending domain in Resend. SMTP settings remain available for local or paid hosting; if both providers are configured, Resend is used.
 
 Stop services with `docker compose down`. This keeps the named PostgreSQL volume. To also delete the local database volume and all its data, run `docker compose down -v`.
 
@@ -104,13 +104,15 @@ For Compose, set these in `.env`; Compose supplies the internal PostgreSQL URL a
 | `FLAKEY_DELAY` | `4h` | API checker | Delay before rechecking a flaky link. |
 | `DEAD_DELAY` | `168h` | API checker | Delay before retrying a dead link. |
 | `BLOCKED_DELAY` | `30m` | API checker | Delay before retrying a blocked check. |
-| `SMTP_HOST` | unset | API email worker | SMTP server hostname; when set, enables the email worker. |
+| `RESEND_API_KEY` | unset | API email worker | Resend API key; enables email over HTTPS on port 443. Takes precedence over SMTP. |
+| `RESEND_FROM` | unset | API email worker | Sender address on a verified Resend domain, for example `LinkOrDie <alerts@example.com>`. |
+| `SMTP_HOST` | unset | API email worker | SMTP server hostname; enables the SMTP fallback when no Resend API key is set. |
 | `SMTP_PORT` | `587` | API email worker | SMTP server port. |
 | `SMTP_USERNAME` | unset | API email worker | SMTP username; configure together with the password. |
 | `SMTP_PASSWORD` | unset | API email worker | SMTP password; configure together with the username. |
 | `SMTP_FROM` | unset | API email worker | Valid sender email address. |
 
-The email worker uses STARTTLS. If SMTP is not configured, the API and checker continue running and email alerts are disabled. Invalid SMTP settings are logged and disable email without stopping the web service.
+The SMTP fallback uses STARTTLS. For Render Free, configure Resend instead: outbound SMTP ports are blocked on that plan, while the Resend API uses HTTPS. If no email provider is configured, the API and checker continue running and email alerts are disabled. Invalid provider settings are logged and disable email without stopping the web service.
 
 ## Development
 
@@ -132,7 +134,7 @@ After changing Go code, rebuild and restart the affected service, for example:
 docker compose up --build -d api
 ```
 
-Build all Go packages locally with `go build ./...`. Database migrations run automatically when the Compose stack starts. Email alerts are optional; configure SMTP in `.env` and recreate the API service to enable them.
+Build all Go packages locally with `go build ./...`. Database migrations run automatically when the Compose stack starts. Email alerts are optional; configure Resend or SMTP in `.env` and recreate the API service to enable them.
 
 There is no automated test workflow in the project development instructions. Validate changes by building the packages and running the relevant service in the Compose stack.
 

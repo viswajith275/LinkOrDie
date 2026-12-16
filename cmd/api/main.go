@@ -78,11 +78,14 @@ func main() {
 		}
 	}()
 
-	mailer, err := email.NewSMTP(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword, cfg.SMTPFrom)
+	mailer, err := email.NewConfiguredClient(
+		cfg.ResendAPIKey, cfg.ResendFrom,
+		cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword, cfg.SMTPFrom,
+	)
 	if err != nil {
-		slog.Error("email worker disabled by SMTP configuration", "err", err)
+		slog.Error("email worker disabled by email configuration", "err", err)
 	} else if mailer == nil {
-		slog.Info("email worker disabled", "reason", "SMTP_HOST is not configured")
+		slog.Info("email worker disabled", "reason", "email delivery is not configured")
 	} else {
 		emailWorker := worker.NewEmailWorker(db, activityRepo, mailer, cfg, slog.Default())
 		background.Add(1)

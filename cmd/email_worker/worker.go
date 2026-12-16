@@ -17,12 +17,15 @@ import (
 
 func run() error {
 	cfg := config.LoadConfig()
-	mailer, err := email.NewSMTP(cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword, cfg.SMTPFrom)
+	mailer, err := email.NewConfiguredClient(
+		cfg.ResendAPIKey, cfg.ResendFrom,
+		cfg.SMTPHost, cfg.SMTPPort, cfg.SMTPUsername, cfg.SMTPPassword, cfg.SMTPFrom,
+	)
 	if err != nil {
 		return err
 	}
 	if mailer == nil {
-		return fmt.Errorf("SMTP_HOST must be set for the email worker")
+		return fmt.Errorf("RESEND_API_KEY or SMTP_HOST must be set for the email worker")
 	}
 	db, err := store.ConnectDatabase(cfg.DatabaseURL)
 	if err != nil {
